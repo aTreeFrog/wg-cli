@@ -125,7 +125,7 @@ async function checkBranch(read, { branch, at, last, spec, campaign, faces, newH
   if (pictures.length < NEED.pictures) paint(`${some(NEED.pictures - pictures.length, 'more moment')} that everybody sees`, `wg monitor add ${roomAt('<room>')} --question "Has … just …?" --image "…" --wide`, at, PICTURE * (NEED.pictures - pictures.length));
   const heard = sounds.length + beds.length;
   if (heard < NEED.sounds) paint(`${some(NEED.sounds - heard, 'more sound')} (one can come with a picture)`, `wg monitor add ${roomAt('<room>')} --question "Has … just …?" --sound "…"`, at, SOUND * (NEED.sounds - heard));
-  if (!str(branch.backgroundAudio)) idea('Music of its own (now the game plays its own quiet track)', `wg music ${at} --prompt "…"   (or free, one you have: wg music use)`);
+  if (!str(branch.backgroundAudio)) idea('Music of its own (now the game plays its own quiet track)', `wg music library   (free, ready-made: then wg music use <id> ${at}; a new one: wg music ${at} --prompt "…")`);
   if (!branch.openingFilm) idea('A movie at the start, for the scenes that deserve one', `wg movie pictures ${at}`);
 
   // --- what happens in it

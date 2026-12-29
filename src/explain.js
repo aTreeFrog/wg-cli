@@ -237,6 +237,8 @@ function musicTopic() {
     },
     commands: [
       'wg music <scene|branch> --prompt "…" [--kind scene|dance|fight] [--pair] [--title "…"] [--no-attach]   (PAID; --quote only prices)',
+      'wg music library [--kind scene|dance|fight] [--search <words>]   (FREE: ready-made songs any world may use; look here before you pay for one)',
+      'wg sfx library [--search <words>]   (FREE: ready-made sounds: --sound-url <url> of wg monitor add, or ambienceUrl=<url> on a section)',
       'wg music list <campaign> [--kind scene|dance|fight]   (FREE: id, title, kind, paired track, url)',
       'wg music use <trackId|url> <scene|branch> [--fight]   (FREE: attach an existing track; a fight track goes on the fight slot)',
     ],

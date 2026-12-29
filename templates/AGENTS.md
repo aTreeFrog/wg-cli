@@ -294,6 +294,8 @@ wg music scene:{{campaign}}/act1_ch1/Main-1/1 --prompt "…"                 # p
 wg music branch:{{campaign}}/act1_ch1/Main-1/1#0 --kind dance --prompt "…"  # paid: a dance track (light beat), on the scene slot
 wg music branch:{{campaign}}/act1_ch1/Main-1/1#0 --kind fight --prompt "…"  # paid: a fight track, on the fight slot
 wg music scene:{{campaign}}/act1_ch1/Main-1/1 --pair --title "…" --prompt "…"  # paid (6): scene + fight tracks, both set
+wg music library [--kind scene|dance|fight] [--search <words>]                       # free: ready-made songs for any world; look here first
+wg sfx library [--search <words>]                                                    # free: ready-made sounds: --sound-url <url> of wg monitor add, or a section's ambienceUrl
 wg music list {{campaign}} [--kind scene|dance|fight]                                # free: id, title, kind, paired track, url
 wg music use <trackId|url> <scene or branch address> [--fight]                       # free: attach an existing track
 ```
@@ -302,7 +304,7 @@ wg music use <trackId|url> <scene or branch address> [--fight]                  
 - `MUSIC_KIND_UNSUPPORTED` (after `--kind dance`): the server is older than the CLI and made a calm scene track instead; tell the human. `SCENE_MUSIC_IS_FIGHT_MUSIC` (`wg music use`): that file is already the branch's other track; nothing was set. Details: `wg explain music`.
 
 ## 8. Credits
-- **Free:** create (starter), apply / add / set, get, npc / enemy / item list, validate, flow, plan, revert, history, play, music list / use, jobs list / status / watch / cancel, `wg credits`, `wg budget`.
+- **Free:** create (starter), apply / add / set, get, npc / enemy / item list, validate, flow, plan, revert, history, play, music library / list / use, sfx library, jobs list / status / watch / cancel, `wg credits`, `wg budget`.
 - **Paid:** images, video (`wg video`), music (`wg music`), SFX (`wg sfx`), scrollers, gameplay moments (`wg moment generate`), a movie at the start of a scene (`wg movie pictures`, `wg movie make`), image moments (`wg monitor add`) and their videos (`wg monitor video`), AI builds (`wg build …`, `wg create --build`), and resuming or retrying a job (`wg jobs resume`, `wg jobs retry`: the rest of its estimate).
 - **Free things first.** Build it and play it, paint it later. A world with no credits at all can be played.
 - **What you may use** was said once, at sign-in, for every world of theirs. It is a limit, never a charge, and it has no day in it. Inside it a paid command just runs: no price check, no flag, no question. It answers with what it cost (`cost.charged`) and what is left (`cost.left`: what you can really still use, so what is on the account when that is less than what they allowed); say so now and then. `wg credits` shows both.

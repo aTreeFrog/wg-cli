@@ -10,11 +10,11 @@ Working with an AI agent? Any agent that can run a terminal (Claude Code, GitHub
 You need [Node.js](https://nodejs.org) 18 or newer and a Wizards & Goblins account.
 
 ```bash
-npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.6
+npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7
 wg --version
 ```
 
-Or run it without installing: `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.6 <command>`.
+Or run it without installing: `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7 <command>`.
 
 ## Sign in
 ```bash
@@ -223,7 +223,7 @@ Playing a world is ordinary play on your account (about 1 credit per Game Master
 - **`TOKEN_HOST_MISMATCH` (exit 13):** the saved token belongs to another site than `WG_API`. Sign in against the site you want (`wg login --api <site>`).
 - **`INSECURE_API`:** `WG_API` is plain http to a host that is not `localhost`; tokens only travel over https.
 - **Login page says the code has run out:** codes last 30 minutes. Run `wg login` again.
-- **`wg: command not found` after a global install:** your npm global bin folder is not on `PATH` (`npm prefix -g` shows it). `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.6` works either way.
+- **`wg: command not found` after a global install:** your npm global bin folder is not on `PATH` (`npm prefix -g` shows it). `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7` works either way.
 - **Anything else:** add `--verbose` to see each request; the envelope's `requestId` identifies the call if you contact us.
 
 ## Licence

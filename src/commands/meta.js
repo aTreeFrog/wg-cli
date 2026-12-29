@@ -43,7 +43,7 @@ const GROUPS = [
   ['AI story review (paid)', ['review']],
   ['Author (free)', ['apply', 'chapter add', 'quest add', 'scene add', 'branch add', 'section add', 'npc add', 'enemy add', 'item add', 'lore add', 'get', 'set', 'revert', 'history']],
   ['A world that remembers, its counters (free)', ['echoes', 'shop list', 'shop show', 'shop put', 'shop remove']],
-  ['Media (paid)', ['art', 'image scene', 'image regen', 'image versions', 'image use', 'portrait', 'portrait pool', 'cover', 'map', 'video', 'world', 'music', 'music list', 'music use', 'scroller', 'sfx', 'cutout', 'fightpics', 'npc stats']],
+  ['Media (paid)', ['art', 'image scene', 'image regen', 'image versions', 'image use', 'portrait', 'portrait pool', 'cover', 'map', 'video', 'world', 'music', 'music library', 'music list', 'music use', 'scroller', 'sfx', 'sfx library', 'cutout', 'fightpics', 'npc stats']],
   ['Places, maps and things to find', ['discover', 'places pick', 'places remove', 'backdrops paint', 'backdrops restore', 'chaptermap paint', 'locations generate', 'backfill']],
   ['Choices that act at once (free)', ['choice put', 'choice show', 'choice remove']],
   ['A room to stay a while in (free)', ['stay show', 'stay remove']],

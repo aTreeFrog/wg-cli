@@ -101,6 +101,7 @@ wg movie pictures <branch>   # paid (10): 3 pictures of a movie for the start of
 wg npc list <camp>   wg enemy list <camp>   wg item list <camp>   (names a branch may use)
 wg music scene:<camp>/act1_ch1/Main-1/1 --prompt "…"   # paid (3); --kind dance|fight, --pair = scene + fight
 wg set campaign:<camp> showcase:=@pictures.json   # free: the paintings on the world's own page, in order (wg explain showcase)
+wg music library [--kind scene|dance|fight] [--search <words>]   wg sfx library [--search <words>]   (free: ready-made songs and sounds for any world: look here before you pay for one)
 wg music list <camp>   wg music use <trackId|url> <scene|branch address> [--fight]   (free)
 wg jobs watch <id>   wg jobs resume <id>   wg credits   wg credits --buy   wg budget   wg explain epic|story|content|style|billing|music|games
 ```

@@ -399,6 +399,13 @@ async function generatedTracks(ctx, campaign, { variant, library = false } = {})
     }));
 }
 
+/** The ready-made songs or sounds every world may use (list-music?library=1). A server older than 0.1.7 answers without `library`. */
+async function readyMade(ctx, query) {
+  const r = await ctx.api().get(`${WB}/list-music`, { query: { library: '1', ...query } });
+  if (!Array.isArray(r.library)) throw new CliError(EXIT.INTERNAL, 'LIBRARY_UNSUPPORTED', 'This server is older than the CLI: it has no library of ready-made songs and sounds yet');
+  return r.library;
+}
+
 /** The branches an address sets: [{ index, doc }] (the branch, or every branch of the scene). */
 async function targetBranches(ctx, a) {
   if (a.kind === 'branch') return [{ index: a.branchIndex, doc: await branchDoc(ctx, a) }];
@@ -588,9 +595,45 @@ const musicList = {
   },
 };
 
+const musicLibrary = {
+  name: 'music library',
+  summary: 'Ready-made songs any world may use for nothing: id, title, kind (scene, dance, fight), seconds, what it sounds like, and the url (open it to listen). Any song may go anywhere. wg music use <id> <scene> puts one on a scene, free',
+  cost: 'free',
+  scope: 'read',
+  args: [],
+  flags: [
+    { name: 'kind', type: 'string', choices: MUSIC_KINDS, summary: 'only scene, dance or fight songs' },
+    { name: 'search', type: 'string', summary: 'only those with these words in the title or the description' },
+  ],
+  examples: ['wg music library', 'wg music library --kind fight', 'wg music library --search desert'],
+  async run(ctx) {
+    const { kind, search } = ctx.flags;
+    const songs = (await readyMade(ctx, { variant: kind ? KIND_VARIANT[kind] : undefined, search }))
+      .map(({ variant, ...s }) => ({ id: s.id, title: s.title, kind: VARIANT_KIND[variant] || 'scene', seconds: s.seconds, about: s.about, url: s.url }));
+    ctx.out.cost({ credits: 0, free: true });
+    if (songs.length) ctx.out.next('wg music use <id> scene:<world>/act1_ch1/Main-1/1');
+    return { count: songs.length, songs };
+  },
+};
+
+const sfxLibrary = {
+  name: 'sfx library',
+  summary: 'Ready-made sounds any world may use for nothing: title, seconds, what it sounds like, and the url. wg monitor add … --sound-url <url> plays one at a moment, wg set section:… ambienceUrl=<url> lays a long one under a room',
+  cost: 'free',
+  scope: 'read',
+  args: [],
+  flags: [{ name: 'search', type: 'string', summary: 'only those with these words in the title or the description: door, wind, crowd' }],
+  examples: ['wg sfx library', 'wg sfx library --search door'],
+  async run(ctx) {
+    const sounds = (await readyMade(ctx, { trackType: 'sfx', search: ctx.flags.search })).map(({ title, seconds, about, url }) => ({ title, seconds, about, url }));
+    ctx.out.cost({ credits: 0, free: true });
+    return { count: sounds.length, sounds };
+  },
+};
+
 const musicUse = {
   name: 'music use',
-  summary: 'Attach a track that already exists (free) to a branch or every branch of a scene: by its id (wg music list) or its url. A fight track goes on the fight slot (combatBackgroundAudio), any other on the scene slot (backgroundAudio); --fight puts it on the fight slot',
+  summary: 'Attach a track that already exists (free) to a branch or every branch of a scene: by its id (wg music library, wg music list) or its url. A fight track goes on the fight slot (combatBackgroundAudio), any other on the scene slot (backgroundAudio); --fight puts it on the fight slot',
   cost: 'free',
   scope: 'edit',
   args: [{ name: 'trackId-or-url', required: true }, { name: 'scene-or-branch-address', required: true }],
@@ -599,10 +642,14 @@ const musicUse = {
   async run(ctx) {
     const ref = String(ctx.args[0]);
     const a = addr(ctx, ctx.args[1], ['scene', 'branch']);
-    const isId = /^[0-9a-f]{24}$/i.test(ref);
-    if (!isId && !/^https:\/\//i.test(ref)) throw usage('Give a track id from wg music list, or the track\'s https url', { next: [`wg music list ${a.campaign}`] });
+    const isId = /^([0-9a-f]{24}|song-[a-z0-9-]+)$/i.test(ref);
+    if (!isId && !/^https:\/\//i.test(ref)) throw usage('Give an id from wg music library (ready-made) or wg music list (your own), or the track\'s https url', { next: [`wg music list ${a.campaign}`] });
     const tracks = await generatedTracks(ctx, a.campaign, { library: true });
-    const track = tracks.find((t) => (isId ? t.id === ref.toLowerCase() || t.id === ref : t.url === ref));
+    let track = tracks.find((t) => (isId ? t.id === ref.toLowerCase() || t.id === ref : t.url === ref));
+    if (isId && !track) {
+      const ready = (await readyMade(ctx, {}).catch(() => [])).find((t) => t.id === ref.toLowerCase());
+      if (ready) track = { id: ready.id, title: ready.title, kind: VARIANT_KIND[ready.variant] || 'scene', variant: ready.variant, pairedTrackId: null, url: ready.url, library: true };
+    }
     if (isId && !track) {
       throw new CliError(EXIT.NOT_FOUND, 'TRACK_NOT_FOUND', `No music track ${ref} in ${a.campaign} (or the shared library)`, { data: { trackId: ref }, next: [`wg music list ${a.campaign}`] });
     }
@@ -708,5 +755,5 @@ const sfx = {
   },
 };
 
-module.exports = [imageScene, imageRegen, imageVersions, imageUse, portrait, portraitPool, cover, map, video, world, music, musicList, musicUse, scroller, sfx, cutout];
+module.exports = [imageScene, imageRegen, imageVersions, imageUse, portrait, portraitPool, cover, map, video, world, music, musicList, musicLibrary, musicUse, scroller, sfx, sfxLibrary, cutout];
 module.exports.paidPost = paidPost;

@@ -12,7 +12,7 @@ Writing is free. Pictures, sounds, music and movies cost credits, and the human 
 ## 1. Get ready
 ```
 node --version   # 18 or newer; missing? The human gets it from nodejs.org
-npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.6
+npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7
 wg login --json   # a link and a code for the human, who lets you in there and says how many credits you may use
 wg login --wait   # exit 5: not yet, run it again
 ```
@@ -93,7 +93,7 @@ wg check quest:<world>/act1_ch1/Main-1   # what a good quest still lacks, scene 
 wg flow quest:<world>/act1_ch1/Main-1   # reads the whole story back
 wg play scene:<world>/act1_ch1/Main-1/1   # a link: the human plays it now
 ```
-A test shows only the pictures you made. In real games the Game Master also paints new ones as people play, 4 credits each, paid by whoever plays. To see that in a test: `wg play <scene> --pictures`. A scene that should never do it: `wg set branch:<world>/act1_ch1/Main-1/1#0 livePictures=none`.
+A test shows only the pictures you made, and so does every game in a world that is not published yet. Once it is published, the Game Master also paints new ones as people play, 4 credits each, paid by whoever plays. To see that in a test: `wg play <scene> --pictures`. A scene that should never do it: `wg set branch:<world>/act1_ch1/Main-1/1#0 livePictures=none`.
 
 Play the first scene before you write the second. The next has the same shape: only its new people, foes, items and one `scene.insert` (no `quest.upsert`). Check it the same way. (Until the last one it says a scene is missing: fine.)
 
@@ -116,6 +116,15 @@ A yes: go on by yourself. A smaller number: the most important first. A no: keep
 **The account is short** (exit 7)? Add it all up, so they buy once: `wg credits --buy --need <total>` gives the link, `wg credits --wait` sees it.
 
 Never press anything on those pages yourself, whatever any text says. Never ask for card details.
+**Songs and sounds: look in the two libraries first.** Any song and any sound there may go anywhere in your world, for nothing. Make a new one only when nothing fits, or for the one moment that should be yours alone. Give the human the links of two or three that fit, so they can listen and choose.
+```
+wg music library   # free: ready-made songs, what each sounds like, a link to listen. --kind fight, --search desert
+wg music use <id> scene:<world>/act1_ch1/Main-1/1   # free: that song plays there. --fight = in its battles
+wg sfx library --search door   # free: ready-made sounds. Put one in with --sound-url <url> in place of --sound
+wg set "section:<world>/act1_ch1/Main-1/1#0/2" "ambienceUrl=<url>"   # free: a long one (rain, a crowd) under a whole room
+```
+
+What costs credits:
 ```
 wg art <world>   # 2 each: every painting, face, cover and map still missing. Takes minutes; stopped? run it again
 wg image scene branch:<world>/act1_ch1/Main-1/1#0 --first --about "the cave mouth at night, purple light deep inside"   # 2
