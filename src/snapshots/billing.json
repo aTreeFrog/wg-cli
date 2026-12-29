@@ -1,0 +1,605 @@
+{
+ "generatedFrom": [
+  "lib/billing/priceList.js",
+  "lib/billing/costClass.js",
+  "lib/billing/stepCosts.js",
+  "lib/sceneMovie/contract.js",
+  "src/pages/api/world-builder/{portrait-generate,generate-enemy-sfx,campaign-images}.js"
+ ],
+ "rule": "What your agent writes through the CLI is free (author mode: no server LLM). Anything that costs Wizards & Goblins money is charged in credits: images, video, 3D worlds, music, sound effects, narration (TTS), the server's own AI writing (AI builds) and the AI story review (wg review; per chapter, unchanged text is free).",
+ "free": {
+  "authorOps": [
+   "campaign.update",
+   "campaign.seed",
+   "chapter.upsert",
+   "shop.put",
+   "shop.remove",
+   "quest.upsert",
+   "scene.insert",
+   "branch.add",
+   "branch.update",
+   "branch.delete",
+   "section.add",
+   "section.update",
+   "section.delete",
+   "lore.add",
+   "npc.upsert",
+   "enemy.upsert",
+   "location.upsert",
+   "poi.upsert",
+   "item.upsert",
+   "moment.update",
+   "moment.remove",
+   "monitor.add",
+   "monitor.remove"
+  ],
+  "routes": [
+   "advanced-edit",
+   "author/[entity]",
+   "author/apply",
+   "author/backdrops-restore",
+   "author/battle-map-tactics",
+   "author/campaign",
+   "author/flow",
+   "author/hotspots",
+   "author/places",
+   "author/revert",
+   "author/scene-movie",
+   "author/scene-movie-piece",
+   "author/validate",
+   "author/versions",
+   "estimate-cost",
+   "jobs/create",
+   "remove-background",
+   "static-update"
+  ],
+  "replacedSteps": [
+   "advanced-edit",
+   "cascade-objective",
+   "chapter-module-branch-framework",
+   "chapter-module-enemy-batch",
+   "chapter-module-epilogue",
+   "chapter-module-location",
+   "chapter-module-npc-batch",
+   "chapter-module-poi-batch",
+   "chapter-module-prologue",
+   "chapter-module-section-expansion",
+   "chapter-scene-skeleton",
+   "customize-character-loadouts",
+   "generate-beat-updates",
+   "generate-branch-content",
+   "generate-branch-updates",
+   "generate-campaign-outline",
+   "generate-chapter-outline",
+   "generate-comprehensive-updates",
+   "generate-content-updates",
+   "generate-flow-updates",
+   "generate-monitor-updates",
+   "generate-narrative-updates",
+   "generate-objective-updates",
+   "generate-quest-chapter",
+   "generate-quest-outline",
+   "generate-quest-scene",
+   "generate-quest-skeleton",
+   "generate-scene",
+   "generate-scene-content",
+   "generate-scene-skeleton",
+   "generate-scene-skeleton-item",
+   "generate-scene-updates",
+   "generate-skeleton",
+   "modify-skeleton",
+   "polish-branch",
+   "reduce-previous-scene-outcomes",
+   "regenerate-intent",
+   "regenerate-monitors",
+   "regenerate-related-content",
+   "regenerate-skeleton",
+   "regenerate-transitions",
+   "restitch-next-scene",
+   "restitch-previous-scene",
+   "restitch-sections",
+   "setup-chapter-quest",
+   "sync-branch-outcomes",
+   "update-previous-scene-outcomes"
+  ]
+ },
+ "routePrices": {
+  "author/scene-image": 2,
+  "author/battle-map-views:per-map": 6,
+  "author/fight-pictures:each": 2,
+  "author/backdrops:each": 2,
+  "author/battle-maps:each": 2,
+  "author/chapter-maps:each": 2,
+  "author/locations:location": 4,
+  "author/locations:poi": 3,
+  "author/locations:poi-text": 1,
+  "author/monitor-media:image": 2,
+  "author/monitor-media:sound": 5,
+  "author/story-review:per-batch": 3,
+  "author/npc-stats:per-call": 1,
+  "generate-campaign-cover": 2,
+  "campaign-images:cover": 2,
+  "campaign-images:map": 2,
+  "portrait-generate:each": 2,
+  "generate-enemy-sfx": 5,
+  "author/section-ambience": 5,
+  "remove-background": 0
+ },
+ "jobEstimates": {
+  "image-regenerate": 2,
+  "music-generate": 3,
+  "world-3d-generate": 150,
+  "image-video-generate": 11,
+  "image-video-generate:moment-15s": 26,
+  "image-video-generate:moment-30s": 60,
+  "scroller-generate": 3,
+  "moments-generate": 1,
+  "scene": 73,
+  "quest:3-scenes": 206,
+  "chapter-full:starter": 93
+ },
+ "quoteConfigs": {
+  "image-regenerate": {},
+  "music-generate": {
+   "generatePair": false
+  },
+  "world-3d-generate": {},
+  "image-video-generate": {},
+  "image-video-generate:moment-15s": {
+   "imageType": "monitor",
+   "videoSeconds": 15
+  },
+  "image-video-generate:moment-30s": {
+   "imageType": "monitor",
+   "videoSeconds": 30
+  },
+  "scroller-generate": {},
+  "moments-generate": {},
+  "scene": {
+   "aiProvider": "gemini"
+  },
+  "quest:3-scenes": {
+   "numberOfScenes": 3,
+   "aiProvider": "gemini"
+  },
+  "chapter-full:starter": {
+   "numberOfQuests": 1,
+   "defaultSceneCount": 1,
+   "defaultBranchCount": 1,
+   "scenesPerQuest": [
+    1
+   ],
+   "questConfig": [
+    {
+     "sceneCount": 1,
+     "branchCount": 1
+    }
+   ],
+   "musicMode": "library",
+   "aiProvider": "gemini"
+  }
+ },
+ "classes": {
+  "routes": {
+   "author/campaign": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Starter campaign: campaign + item/character-template seed + act 1/ch 1 pin (deterministic copies)."
+   },
+   "author/apply": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Agent-authored content ops (moderation only, free API)."
+   },
+   "author/[entity]": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Single author op."
+   },
+   "author/validate": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Playability lint (read-only)."
+   },
+   "author/revert": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Restore a revision."
+   },
+   "author/versions": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Revision history."
+   },
+   "author/scene-image": {
+    "cost": "provider-cost",
+    "providers": [
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Scene/section image for a branch with house style + campaign provider (charged per image)."
+   },
+   "author/monitor-media": {
+    "cost": "provider-cost",
+    "providers": [
+     "image",
+     "sfx"
+    ],
+    "author": "charged",
+    "reason": "A moment for an author-mode branch: a ProvideImage monitor with its image (the scene-image price; a reused hosted image is free) and an optional ElevenLabs sound (the SFX price); what was not made is refunded."
+   },
+   "author/story-review": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm"
+    ],
+    "author": "charged",
+    "reason": "AI story review (lib/story/aiReview.js): charged per batch the model answers; a failed batch is refunded, unchanged text is free."
+   },
+   "author/npc-stats": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm"
+    ],
+    "author": "charged",
+    "reason": "NPC stats for NPCs that have none: free by the 5e rules for a 5e class, SRD NPC or Commoner (lib/npcs/npcStats5e.js); the rest by AI (lib/npcs/npcStats.js), charged per AI call of up to 12 NPCs; a failed call is refunded, a quote is free, and the free ones are given even when the AI part is not paid."
+   },
+   "author/backdrops": {
+    "cost": "provider-cost",
+    "providers": [
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Stage backdrops for an author-mode quest, charged per backdrop painted; unpainted ones are refunded."
+   },
+   "author/backdrops-restore": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Puts back stage backdrops a repaint replaced (the last one, the original, or any one a section kept); database only."
+   },
+   "author/battle-maps": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Battle maps for the combat branches of an author-mode quest or world, charged per map painted (the builds' battle map price); unpainted ones are refunded."
+   },
+   "author/chapter-maps": {
+    "cost": "provider-cost",
+    "providers": [
+     "image",
+     "llm"
+    ],
+    "author": "charged",
+    "reason": "Chapter maps (the quest map) for an author-mode chapter or world, charged per map painted (the builds' chapter image price); quest pins are placed free; unpainted ones are refunded."
+   },
+   "author/locations": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Quest locations and points of interest for an author-mode quest, chapter or world (the campaign page's regions and places, the GM's scene-location notes, Explore mode), charged per record made like the builds' process-locations / process-pois; unmade ones are refunded."
+   },
+   "author/places": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Step Inside place pass on one branch (free to creators, like in builds; runs only with the stepInside flag on)."
+   },
+   "author/hotspots": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Things to discover in a world's own paintings (lib/author/paintingDiscover.js): one Gemini vision call per painting, about a cent, at our cost like the builds' read; dryRun quotes it. Nothing is read during play."
+   },
+   "author/battle-map-tactics": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Tactics layouts for a world's battle maps (lib/author/battleMapTactics.js): one Gemini vision call per painting, about 2 cents, at our cost; dryRun quotes it; a hand-made layout is checked and saved free."
+   },
+   "author/battle-map-views": {
+    "cost": "provider-cost",
+    "providers": [
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Fight views for a world's battle maps (lib/author/battleMapViews.js): three image edits of each map's painting, charged per view (3 a map); views not painted are refunded."
+   },
+   "author/fight-pictures": {
+    "cost": "provider-cost",
+    "providers": [
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Fight pictures for a world's combat branches (lib/author/fightPictures.js): one image edit of each branch's painting with its foes, charged per picture; unpainted ones are refunded; dryRun or no maxCredits only quotes."
+   },
+   "generate-campaign-cover": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Campaign cover."
+   },
+   "campaign-images": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Cover/map versions.",
+    "gap": "cover costs 2 here but 4 on generate-campaign-cover"
+   },
+   "portrait-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Character portraits (gemini-3.1-pro + image each).",
+    "gap": "1 credit per high-quality image"
+   },
+   "generate-enemy-sfx": {
+    "cost": "provider-cost",
+    "providers": [
+     "sfx"
+    ],
+    "author": "charged",
+    "reason": "ElevenLabs attack SFX."
+   },
+   "author/section-ambience": {
+    "cost": "provider-cost",
+    "providers": [
+     "sfx"
+    ],
+    "author": "charged",
+    "reason": "A looping ambience bed for one section (ElevenLabs), the SFX price; refunded if it fails."
+   },
+   "author/scene-movie": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "A scene's movie: where it stands, put it in, take it out, keep the old one, a new cut, the start and end of an upload (its jobs charge per step)."
+   },
+   "remove-background": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Local ONNX model (CPU only)."
+   },
+   "jobs/create": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Creates a job; the saga charges per step."
+   },
+   "estimate-cost": {
+    "cost": "free",
+    "providers": [],
+    "author": "free",
+    "reason": "Quote only."
+   }
+  },
+  "jobs": {
+   "image-regenerate": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "author": "charged",
+    "reason": "One image (works on a branch with no image yet)."
+   },
+   "music-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "music"
+    ],
+    "author": "charged",
+    "reason": "ElevenLabs music."
+   },
+   "world-3d-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "3d"
+    ],
+    "author": "charged",
+    "reason": "World Labs Atlas walkable world (refused until configured)."
+   },
+   "image-video-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "video"
+    ],
+    "author": "charged",
+    "reason": "Image-to-video."
+   },
+   "scroller-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm"
+    ],
+    "author": "charged",
+    "reason": "Scroller level."
+   },
+   "moments-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "image"
+    ],
+    "author": "charged",
+    "reason": "Gameplay moment (ambush) for one branch."
+   },
+   "cinematics-generate": {
+    "cost": "provider-cost",
+    "providers": [
+     "image",
+     "video",
+     "3d",
+     "llm"
+    ],
+    "author": "charged",
+    "reason": "Cinematics of a new world: fight arenas, enemy acting sets, opening storyboards (each step billed and refunded on its own)."
+   },
+   "scene-movie": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image",
+     "video"
+    ],
+    "author": "charged",
+    "reason": "A movie for the start of a scene: a plan and pictures, then clips and the cut (each step billed and refunded on its own)."
+   },
+   "scene": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image",
+     "sfx",
+     "tts"
+    ],
+    "author": "charged",
+    "reason": "Skeleton + scene text (authoring) + images/monitors (media)."
+   },
+   "quest": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image",
+     "sfx",
+     "music",
+     "tts"
+    ],
+    "author": "charged",
+    "reason": "Outline + scenes (authoring) + images/monitors/music (media)."
+   },
+   "chapter-full": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image",
+     "sfx",
+     "music",
+     "3d",
+     "video",
+     "tts"
+    ],
+    "author": "charged",
+    "reason": "Outline + quests + scenes (authoring) + all media."
+   },
+   "campaign": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image",
+     "sfx",
+     "music",
+     "3d",
+     "video",
+     "tts"
+    ],
+    "author": "charged",
+    "reason": "Campaign outline + child chapter jobs + campaign art."
+   }
+  }
+ },
+ "cinematics": {
+  "prices": {
+   "arenaPainted": 3,
+   "arenaEpic": 150,
+   "actingLite": 9,
+   "actingFull": 5,
+   "storyboardPlan": 1,
+   "storyboardShot": 2,
+   "fightPicture": 2
+  },
+  "storyboardRange": {
+   "min": 5,
+   "max": 9
+  },
+  "steps": {
+   "arena-painted": {
+    "cost": "provider-cost",
+    "providers": [
+     "image",
+     "llm"
+    ],
+    "reason": "Fight arena: the scene painting edited into an empty arena plate (Gemini Nano Banana 3, fal Nano Banana 2.1 fallback), one Gemini plate check, a fal depth map."
+   },
+   "arena-epic": {
+    "cost": "provider-cost",
+    "providers": [
+     "3d"
+    ],
+    "reason": "Epic arena: a World Labs Atlas world from the arena plate (posed, extra views, splats, collider: $5 published for the splats plus unpublished steps), cut to 150k / 500k splats for the arena, scale fix and marks."
+   },
+   "acting-lite": {
+    "cost": "provider-cost",
+    "providers": [
+     "image",
+     "video",
+     "llm"
+    ],
+    "reason": "Enemy acting set: acting plan (Gemini), base pose edit, idle / hurt / death clips (fal Seedance 1.5 Pro), timing probes."
+   },
+   "acting-full": {
+    "cost": "provider-cost",
+    "providers": [
+     "video",
+     "llm"
+    ],
+    "reason": "Enemy acting upgrade: attack and block clips from the same base pose, timing probes."
+   },
+   "storyboard": {
+    "cost": "provider-cost",
+    "providers": [
+     "llm",
+     "image"
+    ],
+    "reason": "Opening storyboard: a shot plan (Gemini) and 2-4 image edits of the opening painting; charged per new shot delivered."
+   },
+   "fight-picture": {
+    "cost": "provider-cost",
+    "providers": [
+     "image"
+    ],
+    "reason": "Fight picture: one image edit of a combat branch's painting with up to 2 enemy portraits (the foes lunging at the viewer, shown in the chat when its fight starts)."
+   },
+   "launch-cinematics": {
+    "cost": "free",
+    "providers": [],
+    "reason": "Plans and starts the cinematics child job (it bills itself)."
+   }
+  }
+ },
+ "movies": {
+  "prices": {
+   "plan": 1,
+   "picture": 3,
+   "end": 3,
+   "clip": 15,
+   "cut": 0,
+   "upload": 0
+  },
+  "pictures": 10,
+  "movie": 45
+ },
+ "pricingGapsFixedOn": "main (PR #833)"
+}
