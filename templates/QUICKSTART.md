@@ -12,7 +12,7 @@ Writing is free. Pictures, sounds, music and movies cost credits, and the human 
 ## 1. Get ready
 ```
 node --version   # 18 or newer; missing? The human gets it from nodejs.org
-npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.5
+npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.6
 wg login --json   # a link and a code for the human, who lets you in there and says how many credits you may use
 wg login --wait   # exit 5: not yet, run it again
 ```
@@ -93,6 +93,8 @@ wg check quest:<world>/act1_ch1/Main-1   # what a good quest still lacks, scene 
 wg flow quest:<world>/act1_ch1/Main-1   # reads the whole story back
 wg play scene:<world>/act1_ch1/Main-1/1   # a link: the human plays it now
 ```
+A test shows only the pictures you made. In real games the Game Master also paints new ones as people play, 4 credits each, paid by whoever plays. To see that in a test: `wg play <scene> --pictures`. A scene that should never do it: `wg set branch:<world>/act1_ch1/Main-1/1#0 livePictures=none`.
+
 Play the first scene before you write the second. The next has the same shape: only its new people, foes, items and one `scene.insert` (no `quest.upsert`). Check it the same way. (Until the last one it says a scene is missing: fine.)
 
 Free things that make it feel alive:

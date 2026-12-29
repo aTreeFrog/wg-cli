@@ -536,7 +536,8 @@ const play = {
   cost: 'free',
   scope: 'edit',
   args: [{ name: 'address', required: true }],
-  examples: ['wg play ember-vale', 'wg play scene:ember-vale/act1_ch1/Main-1/1'],
+  flags: [{ name: 'pictures', type: 'boolean', summary: 'the game also paints new pictures in this test, 4 credits each (off in a test; in real games it does)' }],
+  examples: ['wg play ember-vale', 'wg play scene:ember-vale/act1_ch1/Main-1/1', 'wg play scene:ember-vale/act1_ch1/Main-1/1 --pictures'],
   async run(ctx) {
     let a = addr(ctx, ctx.args[0], ['campaign', 'quest', 'scene', 'branch', 'section']);
     if (a.kind === 'section') {
@@ -573,7 +574,7 @@ const play = {
     } catch (e) {
       if (!(e instanceof CliError) || e.exit === EXIT.AUTH) throw e;
     }
-    const body = { campaignName: a.campaign };
+    const body = { campaignName: a.campaign, ...(ctx.flags.pictures ? { pictures: true } : {}) };
     let act = 1; let chapter = 1; let mapName = a.mapName || '';
     if (a.kind !== 'campaign') {
       const ch = await chapterOf(ctx, { campaign: a.campaign, mapName: a.mapName });
