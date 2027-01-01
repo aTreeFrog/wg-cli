@@ -12,7 +12,7 @@ Writing costs next to nothing: about 1 credit for every 40 scenes saved. Picture
 ## 1. Get ready
 ```
 node --version   # 18 or newer; missing? The human gets it from nodejs.org
-npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.8
+npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.9
 wg login --json   # a link and a code for the human, who lets you in there and says how many credits you may use
 wg login --wait   # exit 5: not yet, run it again
 ```
@@ -171,7 +171,7 @@ The cover and the quest pictures are what people see first, on the play page: th
 - `wg validate <world> --strict` passes, `wg check` finds nothing broken, and you have answered its questions. Its ideas are ideas: take what your story wants.
 - `wg flow`, read from the top, makes sense to someone who knows nothing.
 - It was played (`wg explain epic prove`): by somebody who only taps the buttons, by somebody who talks a lot, by somebody who loses. The human played it from the first line to the last, and it made them feel something.
-- They said it is ready: `wg publish <world>` (5 credits at the least, 1 more for every 6 pictures beyond about 30. Later it costs only for what is new).
+- They said it is ready: `wg publish <world>` (5 credits at the least, 1 more for every 6 pictures beyond about 30. Later it costs only for what is new). Tell them first: their name and their hero's picture stand on its card. The answer has its link (`data.share.link`): tell them to share it: 5 credits for each new player.
 
 Undo anything: `wg history <world>`, then `wg revert <batchId>`. More: `wg help <command>`, `wg explain story`, `wg explain moments`, `wg explain opening`, `wg schema scene.insert`.
 

@@ -90,7 +90,7 @@ wg locations generate <camp>              # paid: quest locations + points of in
 wg backfill <camp>                        # paid: every missing chapter map, backdrop, location
 wg review <quest address>                 # paid, ONLY if wg validate says data.aiReview.available: the AI story review
 wg play <camp>                            # data.playUrl (wg play scene:<camp>/act1_ch1/Main-1/<n> starts at that scene)
-wg publish <camp>                         # paid (5 at the least, more over about 30 pictures; later only what is new), when the human says it is ready: live (admin) or waiting for an admin's tap; --status reads it
+wg publish <camp>                         # paid (5 at the least, more over about 30 pictures; later only what is new), when the human says it is ready: live (admin) or waiting for an admin's tap; --status reads it. The answer has the world's link to share
 wg get / wg set / wg apply                # iterate; wg history + wg revert to undo
 ```
 

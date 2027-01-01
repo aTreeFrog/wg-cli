@@ -372,6 +372,8 @@ function forWhat({ priceFor: f } = {}) {
   const pictures = f.pictures ? `${f.pictures} ${f.first ? '' : 'new '}picture${f.pictures === 1 ? '' : 's'}` : '';
   return `, for ${[pictures, f.first ? 'all the words' : f.people ? 'all the words, because its people changed' : f.characters ? 'the new words' : ''].filter(Boolean).join(' and ')}`;
 }
+/** The card of a player's world says who made it: told before they publish. Nothing from a site that does not say. */
+const ON_CARD = "Your name and your hero's picture stand on its card.";
 const priceOf = (s) => `${s.price} credit${s.price === 1 ? '' : 's'}${forWhat(s)}`;
 
 /** The play page of the site this CLI talks to. */
@@ -379,6 +381,14 @@ function pageOf(ctx, page) {
   try { return `${new URL(ctx.api().api).origin}${page}`; } catch { return page; }
 }
 const playPageOf = (ctx) => pageOf(ctx, '/play');
+
+/** The world's own page to send around, what its maker gets for new players who come by it, and how many did ({ link, offer, how, joined, credits }). Nothing from a site that does not say. */
+function shareLine({ status, share } = {}) {
+  if (!share || !share.link) return '';
+  const n = (count, what) => `${count} ${what}${count === 1 ? '' : 's'}`;
+  return [`\n${status === 'live' ? 'Share it' : 'Its link, once it is live'}: ${share.link}`,
+    share.offer ? ` (${n(share.offer, 'credit')} for each new player${share.joined ? `. ${share.joined} joined${share.credits ? `, ${n(share.credits, 'credit')} earned` : ''}` : ''})` : ''].join('');
+}
 
 function flaggedText(r) {
   const flags = [...(r.flags || []).map((f) => `${f.location}: ${f.category}${f.excerpt ? ` ("${truncate(f.excerpt, 90)}")` : ''}${f.why ? `. ${f.why}` : ''}`),
@@ -403,9 +413,10 @@ const publish = {
     const s = await ctx.api().get(`${WB}/publish`, { query: { campaignName: a.campaign } });
     const price = s.price || 0; // (a site from before it says nothing: nothing is due)
     if (ctx.flags.status) {
-      ctx.out.human = `${s.displayName || a.campaign} is ${PUBLISH_STATUS[s.status] || s.status}${price ? `. Publishing it costs ${priceOf(s)}` : ''}`;
+      ctx.out.human = `${s.displayName || a.campaign} is ${PUBLISH_STATUS[s.status] || s.status}${price ? `. Publishing it costs ${priceOf(s)}` : ''}${s.showsMaker ? `. ${ON_CARD}` : ''}${shareLine(s)}`;
       return s;
     }
+    if (s.showsMaker) ctx.out.diag('info', 'NAME_ON_CARD', ON_CARD);
     if (price || ctx.flags.quote) {
       const quote = { quoted: price, ...(await accountState(ctx)) };
       if (!confirmSpend(ctx, quote, { what: `publishing ${a.campaign}${forWhat(s)}` })) return { ...s, quote: price, spent: false };
@@ -454,7 +465,7 @@ const publish = {
       throw new CliError(EXIT.SERVER, 'SCAN_FAILED', `${r.error || 'The content scan failed. Please try again in a minute.'} Nothing changed.${again}`, { next: [`wg publish ${a.campaign}`] });
     }
     const where = r.status === 'live' ? `${PUBLISH_STATUS.live} (${playPageOf(ctx)})` : PUBLISH_STATUS[r.status] || r.status;
-    ctx.out.human = `${r.displayName || a.campaign} is ${where}`;
+    ctx.out.human = `${r.displayName || a.campaign} is ${where}${shareLine(r)}`;
     if (r.status === 'live' || r.status === 'hidden' || r.status === 'waiting') ctx.out.next(`wg unpublish ${a.campaign}`);
     return r;
   },

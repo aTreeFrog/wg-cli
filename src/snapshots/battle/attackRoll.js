@@ -245,7 +245,7 @@ function volleyRules() {
 
 /** The rules a level kit rolls by, on the page and in the server's replay: the battles their own, every other the quest's. */
 function rulesForKit(kit) {
-  return ['volley', 'pit', 'wall', 'sneak', 'dash', 'ride'].includes(kit) ? volleyRules() : questAttackRules();
+  return ['volley', 'pit', 'wall', 'sneak', 'dash', 'ride', 'stalk'].includes(kit) ? volleyRules() : questAttackRules();
 }
 
 module.exports = {
