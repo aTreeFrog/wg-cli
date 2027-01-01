@@ -11,7 +11,8 @@ const { CLI_VERSION, randomId, truncate } = require('./util');
  * - aiReview: null when the command has nothing to do with story checks; { run: false, note, how } from the exact
  *   checks (wg plan, wg flow, wg validate, wg apply): they do not read what the text means; { run: true, complete,
  *   checked, notChecked, findings } from wg review
- * - cost: null for free reads; { credits: 0, free: true } for free writes;
+ * - cost: null for free reads; { credits: 0, writing: 'about 1 credit for every 40 scenes saved' } for a write (no price of its own, added up by the
+ *   server); { credits: 0, free: true } for what costs nothing at all;
  *   { quoted, maxCredits, charged, refunded, left, balance, balanceAfter, budgetLeft, budgetLimit } for paid work: `left` is
  *   what can still be used now, the smaller of budgetLeft (of the budgetLimit the human allowed) and what is on the account
  *   (tokenCap, tokenSpentToday for a sign-in nobody has answered for)

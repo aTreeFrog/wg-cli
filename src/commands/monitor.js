@@ -244,8 +244,8 @@ const OWN_QUESTION = new Set(['objective']);
 
 const event = {
   name: 'monitor event',
-  summary: `Add a story event to a branch (or section): when the Game Master answers your question yes, ${KIND_LIST} (free, versioned)`,
-  cost: 'free',
+  summary: `Add a story event to a branch (or section): when the Game Master answers your question yes, ${KIND_LIST} (versioned)`,
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'branch-or-section-address', required: true }, { name: 'kind', required: true }, { name: 'name-or-url' }],
   flags: [

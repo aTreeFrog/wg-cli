@@ -136,7 +136,7 @@ function stopped(m, needed, again) {
       ? `${m.left} of the ${m.limit} you may use${on(m)} ${m.left === 1 ? 'is' : 'are'} left`
       : `the ${credits(m.limit)} you may use${on(m)} are used up`;
     if (saidNo(m)) {
-      return { code: 'BUDGET_REFUSED', why: m.left > 0 ? `${rest}: your human said no to more` : `your human said no to credits${on(m)}`, then: `Keep writing, it is free, and ${NOT_AGAIN}.`, next: [] };
+      return { code: 'BUDGET_REFUSED', why: m.left > 0 ? `${rest}: your human said no to more` : `your human said no to credits${on(m)}`, then: `Keep writing, it costs next to nothing, and ${NOT_AGAIN}.`, next: [] };
     }
     if (m.askFirst) return { code: 'ASK_FIRST', why: 'your human wants to be asked before you use any', then: ASK_ONCE, next: question(m, needed, again) };
     if (saidLess(m)) {

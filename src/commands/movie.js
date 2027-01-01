@@ -158,7 +158,7 @@ function beginsLines(ctx, show) {
   const w = b.match && b.landing === 'lights' ? null : b.words; // (the words come by the match, after the movie)
   const tenth = (n) => Math.round(n * 10) / 10;
   const words = w ? ` The first words start at ${tenth(w.from)} of ${tenth(w.seconds)} seconds (${w.own ? 'your choice' : 'auto'}).` : '';
-  return [`How it begins: ${how} (${WHY[b.why] || b.why}).${words}`, ` other ways:  wg set ${formatAddress(pathFrom(ctx))} landing=film|lights|auto${w ? ' openingFilm.wordsFrom=<second>' : ''}   (free)`];
+  return [`How it begins: ${how} (${WHY[b.why] || b.why}).${words}`, ` other ways:  wg set ${formatAddress(pathFrom(ctx))} landing=film|lights|auto${w ? ' openingFilm.wordsFrom=<second>' : ''}`];
 }
 
 function textOf(ctx, show, { head, tail } = {}) {
@@ -181,7 +181,7 @@ function textOf(ctx, show, { head, tail } = {}) {
   if (failed) lines.push(failed.error);
   if (film && show.replacesStoryboard) lines.push('It plays instead of this scene\'s storyboard.');
   if (show.state === 'ready' && show.published) lines.push('This world is published: players see it as soon as it is in the game.');
-  if (!m && show.available && useOwnVideo()) lines.push(`Your own video instead: ${show.mayUpload ? 'wg movie use <address> <file.mp4> --i-may-use-it (free).' : 'only admins for now.'}`);
+  if (!m && show.available && takesOwnVideo()) lines.push(`Your own video instead: ${show.mayUpload ? 'wg movie use <address> <file.mp4> --i-may-use-it (free).' : 'only admins for now.'}`);
   const prices = priceLine(show);
   if (prices) lines.push(prices);
   const last = [];
@@ -194,7 +194,7 @@ function textOf(ctx, show, { head, tail } = {}) {
 }
 
 /** Using a video of one's own is a command of its own (movieUse.js): nothing is said about it while this CLI does not have it. */
-const useOwnVideo = () => require('../cli').registry().some((c) => c.name === 'movie use');
+const takesOwnVideo = () => require('../cli').registry().some((c) => c.name === 'movie use');
 
 /** Something newer waits to be looked at or finished: the older movie is then no next step. */
 const waitsForNewer = (show) => ['look', 'picture-failed', 'shot-failed', 'cut-failed'].includes(show.state);
@@ -309,7 +309,7 @@ async function followMovieJob(ctx, { address, jobId, until = clock(ctx) }) {
     } catch (e) {
       // the job goes on without us, so a server that is restarting is asked again; after that the same command follows it
       if (!(e instanceof CliError) || e.exit !== EXIT.SERVER || !until.left() || away >= AWAY_TRIES) {
-        if (e instanceof CliError && e.exit === EXIT.SERVER && !(e.extra.next || []).length) e.extra.next = [`wg movie show ${formatAddress(a)}`];
+        if (e instanceof CliError && e.exit === EXIT.SERVER) e.extra.next = [...new Set([`wg movie show ${formatAddress(a)}`, ...(e.extra.next || [])])];
         throw e;
       }
       if (!away) ctx.log(`[${jobId.slice(0, 8)}] the server does not answer; asking again`);

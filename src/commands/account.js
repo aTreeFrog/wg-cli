@@ -116,24 +116,32 @@ const login = {
       ctx.out.diag('warn', 'LOGIN_LINK_NOT_OPENED', `The sign-in link is not an https page on ${apiOrigin(auth.api) || auth.api}, so it was not opened. Check that this is the Wizards & Goblins site you meant before you open anything: ${link}`);
     }
     const opened = fresh && linkOk && !flags['no-open'] ? openBrowser(link, env, auth.api) : false;
-    if (!(flags.wait || byPerson(ctx))) {
+    // Asked again without --wait: has the link been answered since? Then they are in now; and a link that is used up or has run out is not
+    // handed out a second time.
+    const look = !(flags.wait || byPerson(ctx));
+    const handOver = () => {
       ctx.exit = EXIT.NEEDS_HUMAN;
       ctx.out.diag('info', 'LOGIN_PENDING', `Give your human this link: ${link}. They check the code ${info.user_code}, say how many credits you may use, and let you in. Then run: ${waitCmd}`);
       ctx.out.next(waitCmd);
       return { ...info, browserOpened: opened };
-    }
+    };
+    if (look && fresh) return handOver();
 
-    ctx.log(`${byPerson(ctx) ? 'Let your agent in here' : 'Your human lets you in here'}: ${link}${opened ? ' (opened in the browser)' : ''}`);
-    ctx.log(`The code is ${info.user_code}. Waiting…`);
+    if (!look) {
+      ctx.log(`${byPerson(ctx) ? 'Let your agent in here' : 'Your human lets you in here'}: ${link}${opened ? ' (opened in the browser)' : ''}`);
+      ctx.log(`The code is ${info.user_code}. Waiting…`);
+    }
     let interval = Number(pending.interval) || 5;
     const timeout = flags.timeout !== undefined ? flags.timeout : byPerson(ctx) ? WAIT_S.terminal : WAIT_S.piped;
     const scale = Number(env.WG_POLL_MS);
     const perSecond = Number.isFinite(scale) && scale >= 0 ? scale : 1000;
-    const deadline = Math.min(pending.expiresAt, Date.now() + timeout * perSecond);
+    // A person in front of it: as long as the code lasts. Making an account takes a while, and a command that has given up by then collects
+    // nothing: the page says "Your agent is in", and it is not.
+    const deadline = byPerson(ctx) && flags.timeout === undefined ? pending.expiresAt : Math.min(pending.expiresAt, Date.now() + timeout * perSecond);
     let polls = 0;
     for (;;) {
-      await sleepSeconds(interval, env);
-      if (Date.now() > deadline) {
+      if (!look) await sleepSeconds(interval, env);
+      if (!look && Date.now() > deadline) {
         if (Date.now() >= pending.expiresAt) {
           clearPendingLogin(env);
           throw new CliError(EXIT.NEEDS_HUMAN, 'LOGIN_EXPIRED', 'The code ran out before anybody let you in. Run `wg login` for a new one.', { next: ['wg login'] });
@@ -145,7 +153,7 @@ const login = {
       try {
         r = await api.request('POST', '/api/cli/device/token', { body: { device_code: pending.device_code }, auth: false, raw: true });
       } catch (e) {
-        if (e instanceof CliError && e.code === 'NETWORK') continue;
+        if (e instanceof CliError && e.code === 'NETWORK' && !look) continue;
         throw e;
       }
       if (r.status === 200 && r.body && r.body.access_token) {
@@ -182,6 +190,7 @@ const login = {
       if (r.body && r.body.code === 'CLI_TOKENS_DISABLED') {
         throw new CliError(EXIT.SERVER, 'CLI_TOKENS_DISABLED', String(err || 'CLI sign-in is switched off on this site for now.'), { next: [] });
       }
+      if (look && (r.status === 429 || r.status >= 500 || ['authorization_pending', 'temporarily_unavailable', 'slow_down'].includes(err))) return handOver();
       if (r.status === 429 || r.status >= 500 || err === 'authorization_pending' || err === 'temporarily_unavailable') continue;
       if (err === 'slow_down') {
         interval = Number(r.body.interval) || interval + 5;
@@ -190,6 +199,7 @@ const login = {
       }
       clearPendingLogin(env);
       if (err === 'denied') throw new CliError(EXIT.AUTH, 'LOGIN_DENIED', 'They did not let you in. Ask them before you try again.', { next: [] });
+      if (err === 'expired' && look) return login.run(ctx); // (nothing waits any more: a new link)
       if (err === 'expired') throw new CliError(EXIT.NEEDS_HUMAN, 'LOGIN_EXPIRED', 'The code ran out. Run `wg login` for a new one.', { next: ['wg login'] });
       throw new CliError(EXIT.AUTH, 'LOGIN_FAILED', `Login failed (${r.status} ${err || ''}).`, { next: ['wg login'] });
     }
@@ -252,7 +262,7 @@ const whoami = {
 
 const usageCmd = {
   name: 'usage',
-  summary: 'Credit ledger: what this token (or --account: the whole account) spent and got refunded',
+  summary: 'Credit ledger: what this token (or --account: the whole account) spent and got refunded; "Checks of your world" is what your writing added up to',
   cost: 'free',
   scope: 'read',
   flags: [
@@ -265,6 +275,7 @@ const usageCmd = {
     const r = await ctx.api().get('/api/cli/usage', {
       query: { days: ctx.flags.days, limit: ctx.flags.limit, scope: ctx.flags.account ? 'account' : undefined },
     });
+    if (r.checks && r.checks.waiting) ctx.out.diag('info', 'CHECKS_WAITING', `Checks of your world: ${r.checks.waiting} credit${r.checks.waiting === 1 ? '' : 's'} not taken yet, because the account had none. Nothing is stopped: they are taken when it has some again.`);
     return r;
   },
 };

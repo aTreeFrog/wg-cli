@@ -2,7 +2,7 @@
 
 `wg` is the command line for the [Wizards & Goblins](https://www.wizardsandgoblins.ai) world builder. You (or an AI agent working in a shell) write a campaign: its chapters, quests, scenes, NPCs, enemies and items. `wg` checks that it plays, and gives you a link where W&G's AI Game Master plays it.
 
-What you write is free. Paintings, sounds, music, movies and the server's own AI builds cost credits. You say once, when you sign in, how many credits your agent may use, and every paid command says what it cost and what is left.
+Writing costs next to nothing: about 1 credit for every 40 scenes saved. Paintings, sounds, music, movies and the server's own AI builds cost credits. You say once, when you sign in, how many credits your agent may use, and every paid command says what it cost and what is left.
 
 Working with an AI agent? Any agent that can run a terminal (Claude Code, GitHub Copilot, Codex …) can use `wg`. Install it, sign in, then tell your agent: "Use the wg command. Start with: wg explain workflow".
 
@@ -10,11 +10,11 @@ Working with an AI agent? Any agent that can run a terminal (Claude Code, GitHub
 You need [Node.js](https://nodejs.org) 18 or newer and a Wizards & Goblins account.
 
 ```bash
-npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7
+npm i -g https://github.com/aTreeFrog/wg-cli/tarball/v0.1.8
 wg --version
 ```
 
-Or run it without installing: `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7 <command>`.
+Or run it without installing: `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.8 <command>`.
 
 ## Sign in
 ```bash
@@ -29,23 +29,23 @@ The sign-in is saved in `~/.wg/credentials.json` and lasts 90 days. `wg whoami` 
 ## Your first world
 Every line works as written, in an empty folder:
 ```bash
-# the free starter: the world, act 1 / chapter 1, starter items
+# the starter: the world, act 1 / chapter 1, starter items
 wg create lantern-hollow --prompt "A fog-bound fishing village"
 # a complete, playable first quest (an NPC, quest Main-1, scene 1), saved here to edit
 wg apply --example --campaign lantern-hollow --out ops.json
 # checks the story against the rules; writes nothing
 wg plan ops.json
-# preview the writes, then write them (free)
+# preview the writes, then write them
 wg apply ops.json --dry-run
 wg apply ops.json
 # does it play? every problem, with its address and the fix
 wg validate lantern-hollow
 # a link to play it
 wg play lantern-hollow
-wg publish lantern-hollow   # when it is ready: an admin's one tap puts it on the play page
+wg publish lantern-hollow   # when it is ready: 5 credits, more for a big world; an admin's one tap puts it on the play page
 ```
 
-`wg create` makes the free starter: the campaign, act 1 / chapter 1 with its map pin, starter items and character templates. `wg apply --example` gives you a first quest to change: edit the words in `ops.json` and keep its shape. Read `wg explain story` once to learn how the Game Master plays a scene, and `wg flow quest:lantern-hollow/act1_ch1/Main-1` shows the story as the players meet it. Then write more with `wg quest add`, `wg scene add`, `wg section add`, `wg npc add` …, or another `wg apply` batch (`wg plan --template` gives an outline format to plan it in). Every write is moderated and versioned: `wg history` and `wg revert` undo anything.
+`wg create` makes the starter: the campaign, act 1 / chapter 1 with its map pin, starter items and character templates. `wg apply --example` gives you a first quest to change: edit the words in `ops.json` and keep its shape. Read `wg explain story` once to learn how the Game Master plays a scene, and `wg flow quest:lantern-hollow/act1_ch1/Main-1` shows the story as the players meet it. Then write more with `wg quest add`, `wg scene add`, `wg section add`, `wg npc add` …, or another `wg apply` batch (`wg plan --template` gives an outline format to plan it in). Every write is moderated and versioned: `wg history` and `wg revert` undo anything.
 
 Everything has an **address**, campaign first:
 `campaign:<camp>`, `chapter:<camp>/act1_ch1`, `quest:<camp>/act1_ch1/Main-1`, `scene:<camp>/act1_ch1/Main-1/1`, `branch:<camp>/act1_ch1/Main-1/1#0`, `section:<camp>/act1_ch1/Main-1/1#0/2`, `npc:<camp>/<Name>`, `enemy:<camp>/<Name>`, `item:<camp>/equipment|attack/<Name>`.
@@ -82,12 +82,12 @@ A room can ask what happened (`asks`: "How did the hero win?" with one word for 
 - **Open rooms, an evening, gear that is taken:** `roam` and `evening` on a branch, `first`, `picks`, `notes`, `talk`, `equipment` and `lent` on a room. With `order: true` in `roam` the rooms follow each other, and the chapter's place is there to look round in meanwhile. See `wg explain rooms`.
 - **A counter and dice that are always there:** a pick that opens one (`picks:='[{"say":"What do you sell?","does":"counter"}]'`, or `"sink"` for the dice) is a button under every reply of its room.
 
-All of it is free and optional: a world without it plays as it always did.
+All of it is optional: a world without it plays as it always did.
 
 ## Things to wear
 To a player Gear is what they wear and hold, Items are what they use. A cloak, boots or a ring is Gear: it goes on by itself when it is found and its place is free, the players see it on the figure in their Gear, and what it does counts while it is on.
 
-- Where, and which painted piece: `wg set item:<camp>/equipment/<Name> wearable:='{"slot":"back","look":"hood","tint":"#4a3a72"}'`. Free. `wearable:=null` takes it off.
+- Where, and which painted piece: `wg set item:<camp>/equipment/<Name> wearable:='{"slot":"back","look":"hood","tint":"#4a3a72"}'`. `wearable:=null` takes it off.
 - What it does: `wg set item:<camp>/equipment/<Name> more:='{"helps":["stealth"]}'`. One of `armour` (hits hurt less), `halves` (one kind of damage hurts half), `helps` (advantage on a skill), `health`, `warns` ("glows near demons"), `light`.
 - How good it is, seen as a color everywhere: `"grade":"rare"` in its `wearable`, or `wg set item:<camp>/equipment/<Name> grade=rare` on anything that is not worn. common, fine, rare, epic, legendary; left out, the game works it out from what the thing does.
 - `wg item list <camp>` shows the four groups: Wearables, To use, Story things, Weapons.
@@ -103,10 +103,15 @@ A thing in the bag can have pages: a book, a letter, a diary, a map. Its key is 
 
 See `wg explain items`.
 
+## A thing that changes how its hero looks
+`wg set item:<camp>/equipment/<Name> look:='{"id":"demon","minutes":10}'` on a one-use thing: whoever puts it on looks like a demon for ten real minutes (1 to 60), with horns over their round portrait, for everybody at the table. `look:=null` takes it off.
+
+See `wg explain items`.
+
 ## Things to discover in a painting
 In about every other scene, one room's painting can be explored: it glows in the chat with "3 things to discover", the players tap what catches the light, read one line for each at once, and get 10 XP for reading them all. Everything is written beforehand; nothing is asked of an AI while people play.
 
-- `wg discover section:<camp>/act1_ch1/Main-1/1#0/1` looks at that painting, picks 3 to 5 things, writes a line for each and stores them (free). It shows you what it wrote.
+- `wg discover section:<camp>/act1_ch1/Main-1/1#0/1` looks at that painting, picks 3 to 5 things, writes a line for each and stores them. It shows you what it wrote.
 - `--say "old bell=Cold to the touch. It hums when you breathe on it."` rewrites one line. `--things @things.json` places your own: 2 to 6 of `{ name, x, y, tells }`, `x` and `y` from 0 to 1 across and down the painting. `--off` takes them away, `--on` brings them back.
 - `wg discover quest:<camp>/act1_ch1/Main-1` does one painting in about every other scene. `wg flow` and `wg get` show them; `wg validate` says when a painting changed since its things were placed (`--again` looks anew).
 
@@ -125,7 +130,7 @@ A scene can open with a short movie, about 24 seconds, that fills the screen and
 `wg movie show <branch>` says where it stands, with the pictures, the links and the prices now. The same command again never pays twice, and a picture or shot that fails gives its credits back. After a repaint of the scene, or new music, `wg movie make` fits the movie to it for free. More: `wg explain opening`.
 
 ### How the scene begins
-Every scene begins calmly: the first words, the picture, then the choices. There are two ways, and the game picks the one that fits unless you do (free, any time):
+Every scene begins calmly: the first words, the picture, then the choices. There are two ways, and the game picks the one that fits unless you do (any time):
 - **The movie goes on** (`landing=film`): the first words come over the movie's last shot; when the player picks a choice, the whole picture settles into the chat.
 - **The lights go down** (`landing=lights`): the picture sinks into the dark, the words are written in the calm, and a small light brings the scene's first picture up. It also works without a movie.
 
@@ -134,7 +139,7 @@ Every scene begins calmly: the first words, the picture, then the choices. There
 A movie that ends in the dark can go on with a match: `wg set <branch> openingFilm.then=match`. It is struck in the black and lights a long pipe, its smoke writes W&G, the first words come out of the smoke, and the pipe's glow brings the scene's first picture in. For the one scene that deserves it. `openingFilm.then=null` takes it off.
 
 ### The first answer
-The opening ends with buttons, and what a player taps first goes to the Game Master: 5 to 15 seconds. You can write that answer yourself, for each button that deserves one: `wg set <branch> openingAnswers:=@answers.json` (free). It is there about a second after the tap, with what it brings (a potion that heals, a picture, a thing in the bag), and costs the player nothing. It is for one player alone, on the first move of the scene; in every other case the Game Master answers. Its form, with an example: `wg explain opening`.
+The opening ends with buttons, and what a player taps first goes to the Game Master: 5 to 15 seconds. You can write that answer yourself, for each button that deserves one: `wg set <branch> openingAnswers:=@answers.json`. It is there about a second after the tap, with what it brings (a potion that heals, a picture, a thing in the bag), and costs the player nothing. It is for one player alone, on the first move of the scene; in every other case the Game Master answers. Its form, with an example: `wg explain opening`.
 
 ### A choice that acts at once
 A room can have a choice whose buttons DO something the moment the player taps: a potion is drunk, a ring is found, fire burns 3 health, XP flies. Then come your own words, at once and at no credit, or the Game Master's a few seconds later, and after the words a picture breaks in with its sound.
@@ -169,10 +174,12 @@ wg site videos hide the-snow-troll-stands-up    # and show; edit --title --line 
 ```
 MP4 (H.264), up to 80 MB. One video is enough: it is shown whole on both kinds of screens. Without `--poster` a frame at one second is taken, if ffmpeg is on your computer. `--dry-run` reads the files, says their sizes and lengths, and sends nothing.
 
-## Free and paid
-| Free (0 credits) | Paid |
-|---|---|
-| `create` (the starter), every write (`apply`, `… add`, `set`, `lore add`), `get`, `list`, `show`, `validate`, `check`, `flow`, `plan`, `history`, `revert`, `play` (making the link), `image versions` / `use`, `music list` / `use`, `jobs list` / `watch` / `cancel`, `places pick` / `remove`, `moment show` / `tune` / `remove`, `monitor event` / `list` / `remove`, `choice put` / `show` / `remove`, `stay show` / `remove`, `movie show` / `keep` / `place` / `remove`, a `monitor add` that only reuses hosted media | `art` (all the art a world is missing, one total), scene and section images, portraits, cover, map (2 credits each today), stage backdrops, chapter maps, locations, music, video, sound effects, scroller levels, ambush moments, a movie at the start of a scene (`movie pictures`: 13; `movie make`: 60), image and sound moments (`monitor add`: 4 for the image, 5 per started 10 s of sound; `monitor video`: 40, or 60 for a 30-second one), fight arenas (painted 4; epic, a place one can walk in, 150 more), enemy acting, storyboards, the AI story review (where it is on), the server's AI builds (`build scene` / `quest` / `chapter`), resuming or retrying a paid job |
+## What costs what
+Writing costs next to nothing: about 1 credit for every 40 scenes saved. What you save is looked at, that is added up, and whenever a whole credit has come together it is taken; `wg usage` shows it as "Checks of your world". With no credits left you can still write.
+
+| Next to nothing | Free | Paid |
+|---|---|---|
+| `create` (the starter) and every write: `apply`, `… add`, `set`, `shop put`, `choice put`, `monitor event`, `moment tune`, `discover` | `get`, `list`, `show`, `validate`, `check`, `flow`, `plan`, `history`, `revert`, `play` (making the link), `image versions` / `use`, `music list` / `use`, `jobs list` / `watch` / `cancel`, `places pick` / `remove`, `moment show` / `remove`, `monitor list` / `remove`, `choice show` / `remove`, `stay show` / `remove`, `movie show` / `keep` / `place` / `remove`, a `monitor add` that only reuses hosted media | `art` (all the art a world is missing, one total), scene and section images, portraits, cover, map (2 credits each today), stage backdrops, chapter maps, locations, music, video, sound effects, scroller levels, ambush moments, a movie at the start of a scene (`movie pictures`: 10; `movie make`: 45), image and sound moments (`monitor add`: 2 for the image, 5 per started 10 s of sound; `monitor video`: 11 for 6 seconds, 60 for 30), fight arenas (painted 3; epic, a place one can walk in, 150 more), enemy acting, storyboards, the AI story review (where it is on), the server's AI builds (`build scene` / `quest` / `chapter`), resuming or retrying a paid job, publishing a world (`publish`: 5 at the least, with the words and about 30 pictures in it, 1 more for every 6 pictures beyond; later only for what is new) |
 
 ### What your agent may use
 You say it once, when you let it in: a number for all your worlds. It is a limit, never a charge, and it has no day in it: it holds until it is used up or you stop it. Inside it nothing asks you again, and every paid command says what is left: "2 credits. 312 of 500 left." If your account holds less than you allowed, it says that instead, and you are sent to buy once, for all of it.
@@ -222,8 +229,8 @@ Playing a world is ordinary play on your account (about 1 credit per Game Master
 - **`CLI_TOKENS_DISABLED`:** CLI sign-in is switched off on the site for now (the website still works).
 - **`TOKEN_HOST_MISMATCH` (exit 13):** the saved token belongs to another site than `WG_API`. Sign in against the site you want (`wg login --api <site>`).
 - **`INSECURE_API`:** `WG_API` is plain http to a host that is not `localhost`; tokens only travel over https.
-- **Login page says the code has run out:** codes last 30 minutes. Run `wg login` again.
-- **`wg: command not found` after a global install:** your npm global bin folder is not on `PATH` (`npm prefix -g` shows it). `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.7` works either way.
+- **The sign-in page says the link is old:** a code lasts two hours and works once. Run `wg login` again.
+- **`wg: command not found` after a global install:** your npm global bin folder is not on `PATH` (`npm prefix -g` shows it). `npx -y https://github.com/aTreeFrog/wg-cli/tarball/v0.1.8` works either way.
 - **Anything else:** add `--verbose` to see each request; the envelope's `requestId` identifies the call if you contact us.
 
 ## Licence

@@ -1,0 +1,28 @@
+{
+  "game": "battle",
+  "v": 1,
+  "id": "candy-forest",
+  "title": "The Candy Forest",
+  "place": { "paint": "a clearing in a forest of giant candy canes and pink cotton-candy trees, a wide path of white sugar, warm evening light" },
+  "foes": {
+    "bear": { "type": "charger", "name": "Gummy Bear", "look": { "paint": "a small see-through red gummy bear with angry eyes and stubby arms" } },
+    "wafer": { "type": "shieldbearer", "name": "Wafer Guard", "look": { "paint": "a round marshmallow soldier behind a big square waffle shield" } },
+    "thrower": { "type": "archer", "name": "Gumdrop Thrower" },
+    "king": { "type": "duelist", "name": "The Gummy King", "is": "he", "look": { "paint": "a broad green gummy bear with a crown of rock candy, a candy cane sharpened to a sword in his hand" } }
+  },
+  "rounds": [
+    { "name": "Out of the Trees", "foes": ["bear", "thrower"] },
+    { "name": "Waffle Shields", "foes": ["bear", "wafer", "thrower"] },
+    { "name": "The Gummy King", "foes": ["bear", "king"] }
+  ],
+  "helper": { "name": "Pip" },
+  "words": {
+    "card": { "text": "The sugar path shakes. A hundred gummy bears come running, and they are not friendly." },
+    "lines": [
+      { "at": "start", "who": "Pip", "text": "Do not let them hug you!" },
+      { "at": "boss", "who": "Pip", "text": "That is their king!" }
+    ],
+    "won": { "label": "The king melts", "note": "{hero} beat the Gummy King. The path through the forest is free." },
+    "lost": { "label": "Stuck in the syrup", "note": "The gummy bears rolled {hero} into the syrup pond and marched on. It takes an hour to get out." }
+  }
+}

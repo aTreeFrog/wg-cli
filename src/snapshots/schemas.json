@@ -1620,6 +1620,19 @@
         "maxLength": 4096,
         "description": "https URL hosted by Wizards & Goblins (wizardsandgoblins.blob.core.windows.net / imagedelivery.net), or \"\" to clear. Get one from a paid media command; never invent URLs."
        },
+       "afterFightAudio": {
+        "anyOf": [
+         {
+          "type": "string",
+          "const": "none"
+         },
+         {
+          "type": "string",
+          "maxLength": 4096
+         }
+        ],
+        "description": "What plays after a fight here until the scene is over: a hosted https address, or \"none\": the scene's own song goes on where it stopped. Left out (or \"\"), the game plays a song of the same style where it has one for the scene's song."
+       },
        "battleMap": {
         "type": "string",
         "maxLength": 200
@@ -3995,6 +4008,19 @@
      "type": "string",
      "maxLength": 4096,
      "description": "https URL hosted by Wizards & Goblins (wizardsandgoblins.blob.core.windows.net / imagedelivery.net), or \"\" to clear. Get one from a paid media command; never invent URLs."
+    },
+    "afterFightAudio": {
+     "anyOf": [
+      {
+       "type": "string",
+       "const": "none"
+      },
+      {
+       "type": "string",
+       "maxLength": 4096
+      }
+     ],
+     "description": "What plays after a fight here until the scene is over: a hosted https address, or \"none\": the scene's own song goes on where it stopped. Left out (or \"\"), the game plays a song of the same style where it has one for the scene's song."
     },
     "battleMap": {
      "type": "string",
@@ -9105,6 +9131,37 @@
       }
      ],
      "description": "How good it is, for a thing that is not worn (on something to wear: wearable.grade): common, fine, rare, epic or legendary. Most things are common or fine; about one epic a quest, one legendary for a world or two. Left out: worked out from its heal or its dice, or from the attack it brings. null takes it off."
+    },
+    "look": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "enum": [
+          "demon"
+         ],
+         "description": "demon: two dark horns grow out over the hero's round portrait, with a dark red ring and embers."
+        },
+        "minutes": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "How long, in real minutes, 1 to 60. 10 is good."
+        }
+       },
+       "required": [
+        "id",
+        "minutes"
+       ],
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Used once, it makes the hero look like something else for a while, for everybody at the table: { id: \"demon\", minutes: 10 } (wg explain items). It changes no number; the Game Master knows it, and people react. Only on a thing that is used up (property external). null takes it off."
     }
    },
    "additionalProperties": false
@@ -10350,6 +10407,19 @@
           "type": "string",
           "maxLength": 4096,
           "description": "https URL hosted by Wizards & Goblins (wizardsandgoblins.blob.core.windows.net / imagedelivery.net), or \"\" to clear. Get one from a paid media command; never invent URLs."
+         },
+         "afterFightAudio": {
+          "anyOf": [
+           {
+            "type": "string",
+            "const": "none"
+           },
+           {
+            "type": "string",
+            "maxLength": 4096
+           }
+          ],
+          "description": "What plays after a fight here until the scene is over: a hosted https address, or \"none\": the scene's own song goes on where it stopped. Left out (or \"\"), the game plays a song of the same style where it has one for the scene's song."
          },
          "battleMap": {
           "type": "string",
@@ -12775,6 +12845,19 @@
        "maxLength": 4096,
        "description": "https URL hosted by Wizards & Goblins (wizardsandgoblins.blob.core.windows.net / imagedelivery.net), or \"\" to clear. Get one from a paid media command; never invent URLs."
       },
+      "afterFightAudio": {
+       "anyOf": [
+        {
+         "type": "string",
+         "const": "none"
+        },
+        {
+         "type": "string",
+         "maxLength": 4096
+        }
+       ],
+       "description": "What plays after a fight here until the scene is over: a hosted https address, or \"none\": the scene's own song goes on where it stopped. Left out (or \"\"), the game plays a song of the same style where it has one for the scene's song."
+      },
       "battleMap": {
        "type": "string",
        "maxLength": 200
@@ -15190,6 +15273,19 @@
        "type": "string",
        "maxLength": 4096,
        "description": "https URL hosted by Wizards & Goblins (wizardsandgoblins.blob.core.windows.net / imagedelivery.net), or \"\" to clear. Get one from a paid media command; never invent URLs."
+      },
+      "afterFightAudio": {
+       "anyOf": [
+        {
+         "type": "string",
+         "const": "none"
+        },
+        {
+         "type": "string",
+         "maxLength": 4096
+        }
+       ],
+       "description": "What plays after a fight here until the scene is over: a hosted https address, or \"none\": the scene's own song goes on where it stopped. Left out (or \"\"), the game plays a song of the same style where it has one for the scene's song."
       },
       "battleMap": {
        "type": "string",
@@ -21703,6 +21799,37 @@
           }
          ],
          "description": "How good it is, for a thing that is not worn (on something to wear: wearable.grade): common, fine, rare, epic or legendary. Most things are common or fine; about one epic a quest, one legendary for a world or two. Left out: worked out from its heal or its dice, or from the attack it brings. null takes it off."
+        },
+        "look": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "enum": [
+              "demon"
+             ],
+             "description": "demon: two dark horns grow out over the hero's round portrait, with a dark red ring and embers."
+            },
+            "minutes": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 60,
+             "description": "How long, in real minutes, 1 to 60. 10 is good."
+            }
+           },
+           "required": [
+            "id",
+            "minutes"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Used once, it makes the hero look like something else for a while, for everybody at the table: { id: \"demon\", minutes: 10 } (wg explain items). It changes no number; the Game Master knows it, and people react. Only on a thing that is used up (property external). null takes it off."
         }
        },
        "additionalProperties": false

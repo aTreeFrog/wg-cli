@@ -45,7 +45,7 @@ async function accountState(ctx, { after = false } = {}) {
 async function quoteJob(ctx, jobType, config) {
   const est = await ctx.api().post(`${WB}/estimate-cost`, { jobType, config });
   const acct = await accountState(ctx);
-  return { quoted: Number(est.estimatedCost) || 0, ...acct, balance: est.userBalance !== undefined ? est.userBalance : acct.balance, breakdown: est.breakdown || null };
+  return { quoted: Number(est.estimatedCost) || 0, ...acct, balance: est.userBalance !== undefined ? est.userBalance : acct.balance, breakdown: est.breakdown || null, ...(est.looks ? { looks: est.looks, later: est.later || 0, ...(est.beforePurchase ? { beforePurchase: est.beforePurchase } : {}) } : {}) };
 }
 
 /** Quote a paid route from the price snapshot (generated from the server code). */
@@ -62,8 +62,9 @@ const refusal = (code, message, { data = {}, next = [] }) => new CliError(CODE_E
 /**
  * May this command spend its price? Returns true, or false for --quote (the quote is the result), or throws: nothing spent.
  * What nobody has to pay for (0 credits) runs like anything free.
+ * `then`: what a --quote says comes next, when it can be paid (default: the command itself, without --quote).
  */
-function confirmSpend(ctx, quote, { what }) {
+function confirmSpend(ctx, quote, { what, then = null }) {
   const money = quote.money || moneyOf(null);
   const max = ctx.flags['max-credits'];
   const { quoted } = quote;
@@ -75,14 +76,14 @@ function confirmSpend(ctx, quote, { what }) {
     ...(said ? leftOf(money) : { tokenCap: quote.tokenCap, tokenSpentToday: quote.tokenSpentToday }),
   });
   if (!ctx.flags.quote && !(quoted > 0)) return true;
-  if (!money.here) return confirmEachPrice(ctx, quote, { what });
+  if (!money.here) return confirmEachPrice(ctx, quote, { what, then });
 
   const again = plainCommand(ctx);
   const stop = quoted > 0 ? stopped({ ...money, balance: quote.isAdmin ? null : quote.balance }, quoted, again) : null;
   const price = `it takes ${credits(quoted)} (${what})`;
   if (ctx.flags.quote) {
     if (stop) ctx.out.diag('warn', QUOTE_WARNING[stop.code] || 'QUOTE_OVER_BUDGET', `It takes ${credits(quoted)} (${what}), and ${stop.why}. ${stop.then}`);
-    for (const n of stop ? stop.next : [again]) ctx.out.next(n);
+    for (const n of stop ? stop.next : then || [again]) ctx.out.next(n);
     return false;
   }
   const data = { quote: quoted, balance: quote.balance, ...(said ? { allowed: { limit: money.limit, left: money.left } } : {}) };
@@ -97,7 +98,7 @@ function confirmSpend(ctx, quote, { what }) {
 }
 
 /** A site from before that question: every price needs --max-credits (or --yes), under the sign-in's daily cap (wg 0.1.3). */
-function confirmEachPrice(ctx, quote, { what }) {
+function confirmEachPrice(ctx, quote, { what, then }) {
   const max = ctx.flags['max-credits'];
   const { quoted } = quote;
   const again = plainCommand(ctx, ['--max-credits', quoted]);
@@ -118,7 +119,7 @@ function confirmEachPrice(ctx, quote, { what }) {
   };
   if (ctx.flags.quote) {
     if (overCap || overBalance) cannotPay();
-    else ctx.out.next(quoted > 0 ? again : plainCommand(ctx));
+    else for (const n of then || [quoted > 0 ? again : plainCommand(ctx)]) ctx.out.next(n);
     return false;
   }
   const data = { quote: quoted, balance: quote.balance };

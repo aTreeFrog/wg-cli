@@ -62,8 +62,8 @@ async function sectionOf(ctx) {
 
 const put = {
   name: 'choice put',
-  summary: 'Give a room a choice that acts the moment the player taps (FREE; for what may happen at any time, a monitor: wg explain moments): your question, two or three buttons, and what each does at once: a picture with a big entrance, a sound, a thing used or found, health, gold, XP (wg explain choices)',
-  cost: 'free',
+  summary: 'Give a room a choice that acts the moment the player taps (for what may happen at any time, a monitor: wg explain moments): your question, two or three buttons, and what each does at once: a picture with a big entrance, a sound, a thing used or found, health, gold, XP (wg explain choices)',
+  cost: 'writing',
   scope: 'edit',
   args: [SECTION],
   flags: [
@@ -210,9 +210,9 @@ function choicesTopic() {
     yourNotes: 'Take the numbers out of the room\'s dmInstructions: a "damageAmount: 3" there and health: -3 here would come twice (CHOICE_NUMBER). Keep what each way means for the story, for whoever does it in their own words.',
     steps: [
       `1. The pictures and sounds are ordinary moments of this room: wg monitor add ${S} --title Well_Eyes --question "Has the hero just looked into the well?" --image "two green eyes far down in a black well" --sound "a slow wet breath, echoing" --wide   (PAID; hosted media you have is free)`,
-      `2. A thing they find: wg monitor event ${S} give "Silver Bell" --question "Has the hero just taken the bell?" --title Bell_Taken   (FREE)`,
-      `3. The choice: wg choice put ${S} --key well --after 2 --prompt "Something breathes down there." --option "Look down | I lean over and look down. | They look into the well." --does "moments=Well_Eyes; entrance=dark; xp=20; say=You looked." --option "Ring the bell | I ring the silver bell. | They ring the bell." --does "moments=Bell_Taken; health=+5"   (FREE)`,
-      `   or whole, with the words after it: wg set ${S} choice:=@well.json   (FREE; choice:=null takes it off)`,
+      `2. A thing they find: wg monitor event ${S} give "Silver Bell" --question "Has the hero just taken the bell?" --title Bell_Taken`,
+      `3. The choice: wg choice put ${S} --key well --after 2 --prompt "Something breathes down there." --option "Look down | I lean over and look down. | They look into the well." --does "moments=Well_Eyes; entrance=dark; xp=20; say=You looked." --option "Ring the bell | I ring the silver bell. | They ring the bell." --does "moments=Bell_Taken; health=+5"`,
+      `   or whole, with the words after it: wg set ${S} choice:=@well.json   (choice:=null takes it off)`,
       `4. Look: wg choice show ${S}, wg validate <camp>, wg play ${S}`,
     ],
     example: {

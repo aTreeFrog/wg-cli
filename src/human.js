@@ -19,6 +19,7 @@ function costLine(cost) {
   }
   const parts = [];
   if (cost.free) parts.push('free (0 credits)');
+  if (cost.writing) parts.push(`next to nothing (${cost.writing})`);
   for (const k of ['quoted', 'maxCredits', 'charged', 'refunded', 'left', 'balance', 'balanceAfter', 'budgetLeft', 'budgetLimit', 'tokenSpentToday', 'tokenCap']) {
     if (cost[k] !== undefined && cost[k] !== null) parts.push(`${k} ${cost[k]}`);
   }

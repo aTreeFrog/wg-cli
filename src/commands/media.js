@@ -79,7 +79,7 @@ const imageScene = {
     if (existing && first) {
       throw new CliError(EXIT.CONFLICT, 'IMAGE_EXISTS', `${formatAddress(a)} already has a first picture; nothing was quoted or spent.`, {
         data: { address: formatAddress(a), imageUrl: existing },
-        next: [`wg set ${formatAddress(a)} firstPicture=<another https url>`, `wg set ${formatAddress(a)} firstPicture=`],
+        next: [`wg set ${formatAddress(a)} firstPicture=<the address of another picture of this world>`, `wg set ${formatAddress(a)} firstPicture=`],
       });
     }
     if (existing) {

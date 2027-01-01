@@ -82,8 +82,8 @@ function echoesTopic() {
       },
     },
     commands: [
-      `wg set ${S} asks:=@asks.json                      (FREE; asks:='[]' takes them off)`,
-      'wg set section:<camp>/act1_ch1/Main-1/3#0/0 echoes:=@echoes.json   (FREE)',
+      `wg set ${S} asks:=@asks.json                      (asks:='[]' takes them off)`,
+      'wg set section:<camp>/act1_ch1/Main-1/3#0/0 echoes:=@echoes.json',
       `wg echoes ${Q}      (FREE: who saves what, who reads it, and what could never be true)`,
       'wg validate <camp>                                  (FREE: the same checks for the whole world)',
     ],
@@ -150,7 +150,7 @@ function shopsTopic() {
     commands: [
       'wg shop list <camp>                      (FREE: every counter, who keeps it, what it sells, where it is open)',
       `wg shop show ${CH} quay    (FREE: one counter, whole)`,
-      `wg shop put ${CH} --data @quay.json   (FREE: adds it, or replaces the one with that id; the others stay)`,
+      `wg shop put ${CH} --data @quay.json   (adds it, or replaces the one with that id; the others stay)`,
       `wg shop remove ${CH} quay  (FREE)`,
     ],
     checks: {
@@ -219,10 +219,10 @@ function roomsTopic() {
       later: { address: 'section:<camp>/act1_ch1/Main-1/4#0/0', equipment: 'back' },
     },
     commands: [
-      `wg set ${B} roam:=@roam.json        (FREE; roam:=null takes it off)`,
-      `wg set ${B} evening.with="Sorrel"   (FREE; evening:=null)`,
-      `wg set ${S} first="…" picks:=@picks.json notes:=@notes.json talk:=@talk.json   (FREE)`,
-      `wg set ${S} equipment=taken lent:='["Arena Sword"]'   (FREE; equipment:=null)`,
+      `wg set ${B} roam:=@roam.json        (roam:=null takes it off)`,
+      `wg set ${B} evening.with="Sorrel"   (evening:=null)`,
+      `wg set ${S} first="…" picks:=@picks.json notes:=@notes.json talk:=@talk.json`,
+      `wg set ${S} equipment=taken lent:='["Arena Sword"]'   (equipment:=null)`,
       `wg flow ${Q}   and   wg echoes ${Q}   (FREE: see all of it)`,
     ],
     checks: {

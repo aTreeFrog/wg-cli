@@ -5,6 +5,7 @@ const path = require('path');
 const { CliError, EXIT, usage } = require('../exit');
 const { GLOBAL_FLAGS } = require('../args');
 const { CLI_VERSION } = require('../util');
+const BILLING = require('../snapshots/billing.json');
 const { SNAP, entitySchema, opSchema, describeFields, closest } = require('../schema');
 const { topic, TOPICS } = require('../explain');
 const { EPIC_PAGES } = require('../epic');
@@ -30,7 +31,7 @@ function describe(c) {
 }
 
 function helpText(c) {
-  const lines = [`wg ${c.name}${(c.args || []).map((a) => (a.required ? ` <${a.name}>` : ` [${a.name}]`)).join('')}`, `  ${c.summary}`, `  cost: ${c.cost || 'free'}${c.scope ? ` · token scope: ${c.scope}` : ''}`];
+  const lines = [`wg ${c.name}${(c.args || []).map((a) => (a.required ? ` <${a.name}>` : ` [${a.name}]`)).join('')}`, `  ${c.summary}`, `  cost: ${c.cost === 'writing' ? `next to nothing (${BILLING.writing})` : c.cost || 'free'}${c.scope ? ` · token scope: ${c.scope}` : ''}`];
   for (const f of c.flags || []) lines.push(`  --${f.name}${f.type === 'boolean' ? '' : ` <${f.type}>`}${f.summary ? `  ${f.summary}` : ''}${f.default !== undefined ? ` (default ${f.default})` : ''}`);
   for (const e of c.examples || []) lines.push(`  e.g. ${e}`);
   return lines.join('\n');
@@ -41,12 +42,13 @@ const GROUPS = [
   ['Campaign', ['themes', 'create', 'list', 'show', 'npc list', 'enemy list', 'item list', 'validate', 'play', 'publish', 'unpublish', 'delete']],
   ['Story flow (free, exact facts)', ['flow', 'plan', 'check']],
   ['AI story review (paid)', ['review']],
-  ['Author (free)', ['apply', 'chapter add', 'quest add', 'scene add', 'branch add', 'section add', 'npc add', 'enemy add', 'item add', 'lore add', 'get', 'set', 'revert', 'history']],
-  ['A world that remembers, its counters (free)', ['echoes', 'shop list', 'shop show', 'shop put', 'shop remove']],
+  ['Author', ['apply', 'chapter add', 'quest add', 'scene add', 'branch add', 'section add', 'npc add', 'enemy add', 'item add', 'lore add', 'get', 'set', 'revert', 'history']],
+  ['A world that remembers, its counters', ['echoes', 'shop list', 'shop show', 'shop put', 'shop remove']],
   ['Media (paid)', ['art', 'image scene', 'image regen', 'image versions', 'image use', 'portrait', 'portrait pool', 'cover', 'map', 'video', 'world', 'music', 'music library', 'music list', 'music use', 'scroller', 'sfx', 'sfx library', 'cutout', 'fightpics', 'npc stats']],
   ['Places, maps and things to find', ['discover', 'places pick', 'places remove', 'backdrops paint', 'backdrops restore', 'chaptermap paint', 'locations generate', 'backfill']],
-  ['Choices that act at once (free)', ['choice put', 'choice show', 'choice remove']],
-  ['A room to stay a while in (free)', ['stay show', 'stay remove']],
+  ['Choices that act at once', ['choice put', 'choice show', 'choice remove']],
+  ['A room to stay a while in', ['stay show', 'stay remove']],
+  ...(require('../games').gamesOpen() ? [['A battle of your own', ['game', 'game start', 'game new', 'game check', 'game try', 'game put', 'game play', 'game kinds', 'game list', 'game show', 'game remove']], ['Its own pictures (paid)', ['game paint', 'look', 'look show', 'look go', 'look again', 'look list', 'look keep', 'look remove']]] : []),
   ['Gameplay moments', ['moment generate', 'moment show', 'moment tune', 'moment remove', 'monitor add', 'monitor event', 'monitor video', 'monitor list', 'monitor remove']],
   ['Cinematics of new worlds', ['cinematics plan', 'cinematics generate', 'arena generate', 'arena show', 'enemy animate', 'enemy clips', 'storyboard generate', 'storyboard show']],
   ['A movie at the start of a scene', ['movie show', 'movie pictures', 'movie make', 'movie keep', 'movie place', 'movie remove', 'movie use']],
@@ -76,12 +78,12 @@ const help = {
     }
     ctx.out.human = [
       `wg ${CLI_VERSION} — agent-first CLI for the Wizards & Goblins world builder`,
-      'JSON envelope on stdout when piped or with --json; logs on stderr. What your agent writes is free. Pictures, sounds, music and movies cost credits: your human says at wg login how many it may use.',
+      `JSON envelope on stdout when piped or with --json; logs on stderr. Writing costs next to nothing: ${BILLING.writing}. Pictures, sounds, music and movies cost credits: your human says at wg login how many it may use.`,
       ...GROUPS.map(([g, names]) => `\n${g}\n${names.map((n) => {
         const c = cmds.find((x) => x.name === n);
         return c ? `  ${n.padEnd(16)} ${c.summary}` : null;
       }).filter(Boolean).join('\n')}`),
-      '\nwg explain epic (what makes a quest a great one) | story | workflow | loop | content | style | billing | music | moments | deeds | choices | stay | opening | echoes | shops | rooms | addresses | exit-codes',
+      '\nwg explain epic (what makes a quest a great one) | story | workflow | loop | content | style | billing | music | moments | deeds | choices | stay | opening | echoes | shops | rooms | addresses | exit-codes' + (require('../games').gamesOpen() ? ' | games | battle | looks' : ''),
     ].join('\n');
     return {
       wg: CLI_VERSION,
@@ -135,7 +137,7 @@ const explain = {
   examples: ['wg explain epic', 'wg explain epic tools', 'wg explain story', 'wg explain workflow', 'wg explain style', 'wg explain billing', 'wg explain content'],
   async run(ctx) {
     const [name, page] = ctx.args;
-    if (page && name !== 'epic') throw usage(`wg explain ${name} has no pages`, { next: [`wg explain ${name}`] });
+    if (page && name !== 'epic' && !(name === 'games' && ['battle', 'looks'].includes(page) && topic(name, page))) throw usage(`wg explain ${name} has no pages`, { next: [`wg explain ${name}`] });
     const t = topic(name, page);
     if (!t && name === 'epic') throw usage(`wg explain epic has no page "${page}" (${EPIC_PAGES.join(', ')})`, { data: { pages: EPIC_PAGES }, next: ['wg explain epic'] });
     if (!t) throw usage(`No topic "${name}" (${TOPICS.join(', ')})`, { data: { topics: TOPICS } });
@@ -148,6 +150,11 @@ const explain = {
 
 const TEMPLATE_DIR = path.join(__dirname, '..', '..', 'templates');
 const AGENT_FILES = ['AGENTS.md', 'SKILL.md', 'llms.txt'];
+
+/** The lines about battles of one's own are there once wg has the commands for them (games.js, THE SWITCH). */
+const agentText = (text) => (require('../games').gamesOpen()
+  ? text.replace(/<!-- \/?wg:games -->\n/g, '')
+  : text.replace(/<!-- wg:games -->\n[\s\S]*?<!-- \/wg:games -->\n\n?/g, ''));
 
 const initAgent = {
   name: 'init-agent',
@@ -173,7 +180,7 @@ const initAgent = {
       const target = path.join(dir, f);
       if (fs.existsSync(target) && !ctx.flags.force) { skipped.push(target); continue; }
       // LF everywhere (a Windows checkout may have CRLF templates; SKILL.md front matter must stay parseable)
-      let text = fs.readFileSync(path.join(TEMPLATE_DIR, f), 'utf8').replace(/\r\n/g, '\n');
+      let text = agentText(fs.readFileSync(path.join(TEMPLATE_DIR, f), 'utf8').replace(/\r\n/g, '\n'));
       for (const [k, v] of Object.entries(vars)) text = text.split(k).join(v);
       fs.writeFileSync(target, text);
       written.push(target);

@@ -13,6 +13,7 @@ const { canonicalJson, sha256, truncate } = require('../util');
 const { summarizeDiff, flowPrechecks } = require('../review');
 const { AI_REVIEW_NOT_RUN, STORY_SPEC: SPEC, BEAT_MARKER } = require('../snapshots/author/storyCraft');
 const { exampleBatch } = require('../example');
+const BILLING = require('../snapshots/billing.json');
 const { epicExampleBatch } = require('../exampleEpic');
 
 const DRY = { name: 'dry-run', type: 'boolean', summary: 'validate and show the diff; write nothing' };
@@ -87,8 +88,11 @@ function renderDiff(campaign, r) {
   return lines.join('\n');
 }
 
+/** Whether an op brings any text: that is looked at, and added up. Taking something away is not. */
+const hasWords = ({ op, target, ...rest }) => { const any = (v) => (typeof v === 'string' ? !!v.trim() : !!v && typeof v === 'object' && Object.values(v).some(any)); return any(rest); };
+
 /**
- * POST author/apply (free, atomic). Batches that CREATE content are recorded
+ * POST author/apply (no price of its own, atomic). Batches that CREATE content are recorded
  * in the local ledger: re-running the identical batch is skipped (exit 0,
  * ALREADY_APPLIED) instead of inserting the content twice; --new overrides.
  * `gone`: the caller has just read that what it creates is not there (any more), so an earlier identical batch does not count.
@@ -98,7 +102,7 @@ async function submitBatch(ctx, { campaign, ops, note, dryRun, gone = false }) {
   const api = ctx.api();
   const creates = ops.some((o) => CREATE_OPS.has(o.op) || (o.op === 'quest.upsert' && !(o.target && o.target.questId)));
   const key = `apply:${sha256(`${ctx.auth().api}|${campaign}|${canonicalJson(ops)}`)}`;
-  ctx.out.cost({ credits: 0, free: true });
+  ctx.out.cost({ credits: 0, ...(ops.some(hasWords) ? { writing: BILLING.writing } : { free: true }) });
   if (!dryRun && creates && !gone && !ctx.flags.new) {
     const prior = ledgerGet(env, key);
     if (prior && prior.batchId && !prior.reverted) {
@@ -266,8 +270,8 @@ async function exampleRun(ctx, spec) {
 
 const apply = {
   name: 'apply',
-  summary: 'Apply a batch of author ops atomically (FREE; all or nothing). --dry-run shows the diff',
-  cost: 'free',
+  summary: 'Apply a batch of author ops atomically (all or nothing). --dry-run shows the diff',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'file|-', required: false }],
   flags: [
@@ -307,8 +311,8 @@ const apply = {
 
 const chapterAdd = {
   name: 'chapter add',
-  summary: 'Add (or update) a chapter and its map pin (FREE)',
-  cost: 'free',
+  summary: 'Add (or update) a chapter and its map pin',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'campaign', required: true }, { name: 'key=value…', required: false }],
   flags: [
@@ -334,8 +338,8 @@ const chapterAdd = {
 
 const questAdd = {
   name: 'quest add',
-  summary: 'Add a quest to a chapter (FREE). New quest ids follow Main-<n> / Side-<n>',
-  cost: 'free',
+  summary: 'Add a quest to a chapter. New quest ids follow Main-<n> / Side-<n>',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'chapter-address', required: true }, { name: 'key=value…', required: false }],
   flags: [
@@ -374,8 +378,8 @@ function asBranches(data) {
 
 const sceneAdd = {
   name: 'scene add',
-  summary: 'Insert a scene into a quest (FREE): quest:… appends, scene:…/<n> makes it scene n (later scenes renumber)',
-  cost: 'free',
+  summary: 'Insert a scene into a quest: quest:… appends, scene:…/<n> makes it scene n (later scenes renumber)',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'quest-or-scene-address', required: true }, { name: 'key=value…', required: false }],
   flags: [{ name: 'after', type: 'number', summary: 'insert after this scene number (0 = first)' }, ...BRANCH_QUICK, DATA, DRY],
@@ -401,8 +405,8 @@ const sceneAdd = {
 
 const branchAdd = {
   name: 'branch add',
-  summary: 'Add a branch to a scene (FREE). Every branch of a multi-branch scene needs a condition',
-  cost: 'free',
+  summary: 'Add a branch to a scene. Every branch of a multi-branch scene needs a condition',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'scene-or-branch-address', required: true }, { name: 'key=value…', required: false }],
   flags: [...BRANCH_QUICK, DATA, DRY],
@@ -417,8 +421,8 @@ const branchAdd = {
 
 const sectionAdd = {
   name: 'section add',
-  summary: 'Add a section (one situation the GM plays, 2-3 short beats; 3-5 in a rich world) to a branch (FREE): branch:… appends, section:…/<s> inserts at s',
-  cost: 'free',
+  summary: 'Add a section (one situation the GM plays, 2-3 short beats; 3-5 in a rich world) to a branch: branch:… appends, section:…/<s> inserts at s',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'branch-or-section-address', required: true }, { name: 'key=value…', required: false }],
   flags: [
@@ -460,7 +464,7 @@ function namedWriter({ name, kind, op, entity, summary, example, extraFlags = []
   return {
     name,
     summary,
-    cost: 'free',
+    cost: 'writing',
     scope: 'edit',
     args: [{ name: 'campaign-or-address', required: true }, { name: 'key=value…', required: false }],
     flags: [{ name: 'name', type: 'string' }, ...extraFlags, DATA, DRY],
@@ -484,25 +488,25 @@ function namedWriter({ name, kind, op, entity, summary, example, extraFlags = []
 
 const npcAdd = namedWriter({
   name: 'npc add', kind: 'npc', op: 'npc.upsert', entity: 'npc',
-  summary: 'Add or update an NPC (FREE). Give their numbers in stats.modifiers (the six abilities and the skills: stealth, perception, insight, …), or a 5e class (class=Rogue, Bard, Wizard, … or an SRD NPC: Noble, Guard, Scout, …, or Commoner; with race and level) and the 5e rules give them, free. Any other class without stats.modifiers has every ability and skill at 0 and an empty Stats tab (NPC_STATS_MISSING; wg npc stats gives fitting ones by AI, paid). AC, HP and attacks default. The portrait is paid: wg portrait npc:…',
+  summary: 'Add or update an NPC. Give their numbers in stats.modifiers (the six abilities and the skills: stealth, perception, insight, …), or a 5e class (class=Rogue, Bard, Wizard, … or an SRD NPC: Noble, Guard, Scout, …, or Commoner; with race and level) and the 5e rules give them, free. Any other class without stats.modifiers has every ability and skill at 0 and an empty Stats tab (NPC_STATS_MISSING; wg npc stats gives fitting ones by AI, paid). AC, HP and attacks default. The portrait is paid: wg portrait npc:…',
   example: 'wg npc add ember-vale --name "Mayor Hollis" race=Human occupation=Mayor attitudeToParty=wary appearance="Grey beard, soot-stained robe" --data \'{"stats":{"modifiers":{"strength":0,"dexterity":0,"constitution":1,"intelligence":1,"wisdom":2,"charisma":3,"insight":4,"persuasion":5,"deception":3,"perception":2,"stealth":0,"history":3}}}\'',
 });
 const enemyAdd = namedWriter({
   name: 'enemy add', kind: 'enemy', op: 'enemy.upsert', entity: 'enemy',
-  summary: 'Add or update an enemy of this campaign (FREE). Shared seed enemies (e.g. goblin) are read-only: reference them by name',
+  summary: 'Add or update an enemy of this campaign. Shared seed enemies (e.g. goblin) are read-only: reference them by name',
   example: 'wg enemy add ember-vale --name "Ashborn Cultist" armorClass=13 maxHealth=22 attacks:=\'[{"name":"Ember Knife","attackBonus":4,"damage":"1d6+2","type":"melee","distance":5}]\'',
 });
 const itemAdd = namedWriter({
   name: 'item add', kind: 'item', op: 'item.upsert', entity: null,
-  summary: 'Add or update a campaign item (FREE; the starter seeds the items list first)',
+  summary: 'Add or update a campaign item (the starter seeds the items list first)',
   example: 'wg item add ember-vale --kind equipment --name "Cinder Charm" type=accessory description="Warm to the touch" impact=+1 property=fire',
   extraFlags: [{ name: 'kind', type: 'string', choices: ['equipment', 'attack'] }],
 });
 
 const loreAdd = {
   name: 'lore add',
-  summary: 'Add a lore reward to a section (FREE): the party learns it when the section completes',
-  cost: 'free',
+  summary: 'Add a lore reward to a section: the party learns it when the section completes',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'section-address', required: true }],
   flags: [
@@ -626,8 +630,8 @@ async function layInto(ctx, a, data) {
 
 const set = {
   name: 'set',
-  summary: 'Change fields by address (FREE, moderated, versioned): field=value (typed by the schema), field:=json (or field:=@file.json), dotted paths for nested objects',
-  cost: 'free',
+  summary: 'Change fields by address (moderated, versioned): field=value (typed by the schema), field:=json (or field:=@file.json), dotted paths for nested objects',
+  cost: 'writing',
   scope: 'edit',
   // field=value pairs or --data (or both): run() refuses when there is neither
   args: [{ name: 'address', required: true }, { name: 'field=value…', required: false }],

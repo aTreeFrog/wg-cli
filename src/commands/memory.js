@@ -174,8 +174,8 @@ const shopShow = {
 
 const shopPut = {
   name: 'shop put',
-  summary: 'Write one counter of a chapter (FREE): new, or in place of the one with the same id; the others stay as they are (wg explain shops; wg schema shop)',
-  cost: 'free',
+  summary: 'Write one counter of a chapter: new, or in place of the one with the same id; the others stay as they are (wg explain shops; wg schema shop)',
+  cost: 'writing',
   scope: 'edit',
   args: [CHAPTER, { name: 'field=value…', required: false }],
   flags: [DATA, DRY],

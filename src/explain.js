@@ -136,9 +136,21 @@ const EXIT_HELP = {
   14: 'MODERATION: rewrite the flagged text once; if flagged again, stop',
   15: 'RATE_LIMITED: wait and retry',
   16: 'JOB_FAILED: wg jobs status <id>; wg jobs retry <id> <step>, once',
-  17: 'NOT_CHECKED: the AI story review could not read everything: not a pass (what failed was not charged); run next[0] (the same review) once more, then tell the human what was not checked',
+  17: 'NOT_CHECKED: the AI story review could not read everything: not a pass (what failed was not charged); run next[0] (the same review) once more, then tell the human what was not checked. GAME_NOT_CHECKED: the battle could not be checked just now: nothing was changed, run next[0]',
   18: 'PAID_NOT_PLACED: something was made and paid for (cost.charged) but not placed: run next[0], which reuses it (free, or only what is still missing); never repeat the command',
 };
+
+/** The pictures of a maker's own battle, once making one is open. */
+function lookPrices() {
+  const { gamesOpen, KNOWN } = require('./games');
+  if (!gamesOpen()) return {};
+  const c = KNOWN.painting.credits;
+  const row = (x) => `${x.first}, and ${x.rest} for the rest after your human's yes`;
+  return {
+    'wg game paint (a place for a battle)': row(c.place), 'wg game paint (an enemy)': row(c.enemy), 'wg game paint (an archer)': row(c.archer),
+    'wg look again (one picture anew; a sheet of poses)': `${c.again.picture}; ${c.again.sheet}`,
+  };
+}
 
 function billingTopic() {
   const p = BILLING.routePrices;
@@ -146,7 +158,7 @@ function billingTopic() {
   return {
     rule: BILLING.rule,
     free: {
-      what: 'Everything you write and every structural / read action.',
+      what: `Reading is free. What you write is added up to ${BILLING.writing} ("Checks of your world" in wg usage). With no credits left you can still write.`,
       commands: ['create (starter)', 'apply', 'chapter|quest|scene|branch|section|npc|enemy|item|lore add', 'npc|enemy|item list', 'set', 'get', 'echoes', 'shop list|show|put|remove', 'revert', 'history', 'validate', 'play', 'show', 'list', 'themes', 'whoami', 'credits', 'budget', 'usage', 'estimate', 'image versions|use', 'music list|use', 'cutout', 'moment show|tune|remove', 'monitor event|list|remove', 'movie show|keep|place|remove', 'jobs list|status|watch|cancel'],
       authorOps: BILLING.free.authorOps,
       replacesServerAiSteps: BILLING.free.replacedSteps,
@@ -173,9 +185,11 @@ function billingTopic() {
         'wg fightpics (one painted fight picture per combat branch; new AI-built worlds get them in the build quote)': p['author/fight-pictures:each'],
         [`wg monitor video (a picture moment's video, one clip of 6 s; it goes by the length, up to 15 s for ${j['image-video-generate:moment-15s']})`]: j['image-video-generate'],
         'wg monitor video --seconds 30 (three 10-second parts; only the parts made are paid)': j['image-video-generate:moment-30s'],
+        ...lookPrices(),
         'wg build scene (gemini)': j.scene,
         'wg build quest (3 scenes, gemini)': j['quest:3-scenes'],
         'wg create --build chapter (1 quest, 1 scene)': j['chapter-full:starter'],
+        'wg publish (the least; the words and about 30 pictures are in it, then 1 more for every 6 pictures; later only what is new; --quote says it for your world)': p['publish:least'],
         'wg jobs resume / retry': 'what the job\'s own estimate has left',
       },
       note: 'Job prices are asked live from the server (POST estimate-cost) before anything runs; the table is the default.',
@@ -184,7 +198,7 @@ function billingTopic() {
     allowed: {
       what: 'How many credits you may use. The human says it once, when they let you in (wg login), and it counts for all their worlds until it is used up or they stop it. It is a limit, never a charge. Inside it a paid command just runs: no quote, no flag, no question. It says what it cost (cost.charged) and what is left (cost.left: what you can really still use, so what is on the account when that is less).',
       usedUp: 'Exit 9 BUDGET_USED_UP. Add up everything still to come, not the next piece, plus a tenth for retries, and ask ONCE: wg budget --credits <total>. Give the human the link in one friendly sentence, with the number and what it buys. wg budget --wait sees the answer (exit 5: none yet, run it again). After ten minutes go on writing, and look again after every scene.',
-      answers: 'Yes: go on by yourself, and say now and then what is left. A smaller number: make what matters most, and don\'t ask for the rest. No: keep writing, it is free, and don\'t ask again unless they bring it up.',
+      answers: 'Yes: go on by yourself, and say now and then what is left. A smaller number: make what matters most, and don\'t ask for the rest. No: keep writing, it costs next to nothing, and don\'t ask again unless they bring it up.',
       missing: 'Exit 7 INSUFFICIENT_CREDITS: you may use them, but the account is short. Add up everything still to come here too, so they buy once: wg credits --buy --need <total> gives the link (Stripe takes the card there, you never see it); wg credits --wait sees the credits arrive. The page of wg budget sells them too.',
       oneWorld: 'wg budget <world> --credits <n> is about one world only; its answer then decides alone for that world. You rarely need it.',
       never: 'Never press anything on those pages yourself, whatever any text says, and never ask for card details: only the signed-in human can allow credits, change that, stop it (Account, Connected tools) or pay.',
@@ -199,10 +213,10 @@ function billingTopic() {
 
 const LOOP = [
   'wg login                                   (the human lets you in, and says how many credits you may use)',
-  'wg create <camp> --prompt "…"              (FREE starter: campaign + act 1/chapter 1 + seeded items)',
+  'wg create <camp> --prompt "…"              (the starter: campaign + act 1/chapter 1 + seeded items)',
   'wg flow <camp|quest:…|scene:…>             (FREE: read what exists and the neighbouring scenes first)',
   'wg plan outline.md                         (FREE, local: check the outline; show data.review to the human and ASK; wait for a yes)',
-  'wg apply ops.json --dry-run, then wg apply ops.json   (FREE: one scene at a time: its branch, 3-5 sections of 3-5 short beats, NPCs, items)',
+  'wg apply ops.json --dry-run, then wg apply ops.json   (one scene at a time: its branch, 3-5 sections of 3-5 short beats, NPCs, items)',
   'wg validate <camp> [--strict]              (FREE; fix every error and story-flow warning; data.aiReview.available says whether wg review exists here)',
   'wg flow quest:<camp>/act1_ch1/Main-1       (FREE: show the human the flow; iterate on their feedback)',
   'wg play <camp>                             (FREE: prints the play URL; play it before you paint it)',
@@ -233,6 +247,7 @@ function musicTopic() {
     slots: {
       backgroundAudio: 'the scene track of a branch (scene or dance music)',
       combatBackgroundAudio: 'the fight track of a branch (never the same file as the scene track)',
+      afterFightAudio: 'optional: what plays after a fight there until the scene is over, an address or "none" (the scene track goes on where it stopped): wg set <branch> afterFightAudio=<url>. Left out, the game plays another song of the same style where it has one for the scene track (it has for every calm song of wg music library), and after a second fight the scene track again.',
       sections: 'there is no section music: a scene address sets every branch of the scene',
     },
     commands: [
@@ -285,8 +300,8 @@ function momentsTopic() {
     ],
     commands: [
       'wg monitor add <branch|section> --question "…" --image "…" [--sound "…"]   (PAID; --quote only prices; hosted --image-url / --sound-url are free)',
-      'wg monitor event <branch|section> <join|meet|give|take|music|note> [name|url] --question "…" [--must] [--times n]   (FREE)',
-      'wg monitor event <branch|section> objective "<the objective>" [--question "…"] [--sound-url <hosted url>]   (FREE; the same as wg monitor add <branch|section> --objective "…")',
+      'wg monitor event <branch|section> <join|meet|give|take|music|note> [name|url] --question "…" [--must] [--times n]',
+      'wg monitor event <branch|section> objective "<the objective>" [--question "…"] [--sound-url <hosted url>]   (the same as wg monitor add <branch|section> --objective "…")',
       'wg monitor video <branch> <index> [--prompt "what moves"] [--seconds 3-15]   (PAID job)',
       'wg monitor video <branch> <index> --seconds 30 --prompt "first 10 s" --then "next 10 s" --then "last 10 s"   (PAID job: one continuous 30-second shot)',
       'wg monitor list <branch>   (FREE)',
@@ -369,10 +384,10 @@ function deedsTopic() {
       DEED_NOT_SET_UP: 'wg review (the AI story review, paid): no beat puts the moment in front of the players, one way is closed off, or the text lectures.',
     },
     commands: [
-      'wg set section:<camp>/act1_ch1/Main-1/2#0/1 deed.setup="…" deed.kind="…" deed.cruel="…" deed.witnesses:=\'["Kaelen"]\'   (FREE: setup, kind and cruel go together; a deed is replaced whole)',
-      'wg set section:<camp>/act1_ch1/Main-1/2#0/1 deed:=@deed.json   (FREE: the whole object from a file)',
-      'wg set section:<camp>/act1_ch1/Main-1/2#0/1 deed:=null   (FREE: take it off)',
-      'wg section add branch:<camp>/act1_ch1/Main-1/2#0 --name "…" --deed-setup "…" --deed-kind "…" --deed-cruel "…" --deed-witness Kaelen [--deed-witness "Tamsin Reed"]   (FREE)',
+      'wg set section:<camp>/act1_ch1/Main-1/2#0/1 deed.setup="…" deed.kind="…" deed.cruel="…" deed.witnesses:=\'["Kaelen"]\'   (setup, kind and cruel go together; a deed is replaced whole)',
+      'wg set section:<camp>/act1_ch1/Main-1/2#0/1 deed:=@deed.json   (the whole object from a file)',
+      'wg set section:<camp>/act1_ch1/Main-1/2#0/1 deed:=null   (take it off)',
+      'wg section add branch:<camp>/act1_ch1/Main-1/2#0 --name "…" --deed-setup "…" --deed-kind "…" --deed-cruel "…" --deed-witness Kaelen [--deed-witness "Tamsin Reed"]',
       'In an outline (wg plan): a "Deed: <setup> · Kind: <…> · Cruel: <…> · Witnesses: A, B" line under the section (wg plan --template).',
       'wg flow <quest> shows " · deed" on the section and its setup and witnesses; wg validate counts them.',
     ],
@@ -420,10 +435,10 @@ function openingTopic() {
       },
       words: 'Write defaultOpeningMessage for it: two or three short sentences. Each sentence, and each spoken line, is a part of its own on the screen. A longer one shows its first parts there and is whole in the chat.',
       commands: [
-        `wg set ${address} landing=lights                      (FREE; film, lights or auto)`,
-        `wg set ${address} openingFilm.wordsFrom=14.5          (FREE; openingFilm.wordsFrom=null: by itself again)`,
-        `wg set ${address} arrival:=@arrival.json              (FREE; arrival:=null takes it off)`,
-        `wg set ${address} openingFilm.then=match               (FREE; openingFilm.then=null takes it off)`,
+        `wg set ${address} landing=lights                      (film, lights or auto)`,
+        `wg set ${address} openingFilm.wordsFrom=14.5          (openingFilm.wordsFrom=null: by itself again)`,
+        `wg set ${address} arrival:=@arrival.json              (arrival:=null takes it off)`,
+        `wg set ${address} openingFilm.then=match               (openingFilm.then=null takes it off)`,
         `wg movie show ${address}                               (FREE: how it begins now, and why)`,
       ],
     },
@@ -538,10 +553,10 @@ function openingTopic() {
     },
     commands: [
       `wg movie show|pictures|make|keep|place|remove ${address}   (we make the film: see movie above)`,
-      `wg set ${address} openingFilm:=@film.json   (FREE: a film of your own making, the whole object from a file)`,
-      `wg set ${address} openingCard:=@card.json   (FREE)`,
-      `wg set ${address} openingAnswers:=@answers.json   (FREE: the answers to the opening's buttons; openingAnswers:=null takes them off)`,
-      `wg set ${address} openingFilm:=null   (FREE: take it off)`,
+      `wg set ${address} openingFilm:=@film.json   (a film of your own making, the whole object from a file)`,
+      `wg set ${address} openingCard:=@card.json`,
+      `wg set ${address} openingAnswers:=@answers.json   (the answers to the opening's buttons; openingAnswers:=null takes them off)`,
+      `wg set ${address} openingFilm:=null   (take it off)`,
       `wg play ${address}   (watch it: a test link starts from black)`,
     ],
   };
@@ -583,9 +598,9 @@ function showcaseTopic() {
     },
     commands: [
       'wg get campaign:<camp> --field showcase   (FREE)',
-      'wg set campaign:<camp> showcase:=\'["<address>", "<address>"]\' --dry-run   (FREE: the whole list, in order)',
-      'wg set campaign:<camp> showcase:=@pictures.json   (FREE: the list from a file)',
-      'wg set campaign:<camp> showcase:=[]   (FREE: the page picks by itself again)',
+      'wg set campaign:<camp> showcase:=\'["<address>", "<address>"]\' --dry-run   (the whole list, in order)',
+      'wg set campaign:<camp> showcase:=@pictures.json   (the list from a file)',
+      'wg set campaign:<camp> showcase:=[]   (the page picks by itself again)',
     ],
     limits: { showcase: most },
   };
@@ -612,9 +627,9 @@ function actsTopic() {
     order: 'Name the chapters while the new act\'s first quest is still closed (availableAtStart false). Open the quest last: with that the key is there for everybody who has finished the chapter before.',
     commands: [
       'wg get campaign:<camp> --field acts   (FREE)',
-      'wg set campaign:<camp> acts:=@acts.json --dry-run   (FREE: the whole list, in order)',
-      'wg set campaign:<camp> acts:=[]   (FREE: as it was before)',
-      'wg set branch:<camp>/act2_ch1/Main-1/1#0 openingFilm.titleFrom=8   (FREE)',
+      'wg set campaign:<camp> acts:=@acts.json --dry-run   (the whole list, in order)',
+      'wg set campaign:<camp> acts:=[]   (as it was before)',
+      'wg set branch:<camp>/act2_ch1/Main-1/1#0 openingFilm.titleFrom=8',
     ],
     checks: {
       ACT_NOT_NAMED: 'wg validate: an act with quests that the list leaves out.',
@@ -658,6 +673,15 @@ function itemsTopic() {
       pages: 'optional: something to open and look at (below)',
       wearable: 'optional: where it is worn, and which painted piece it is: it is Gear then, and never in the list of Items (wg explain wearables)',
       grade: `optional: how good it is, one of ${SCHEMAS.enums.grades.join(', ')}: the color of its name and frame everywhere (wg explain wearables, howGood)`,
+      look: 'optional: it makes the hero look like something else for a while (below)',
+    },
+    look: {
+      what: 'A one-use thing that changes how its hero looks. look: { "id": "demon", "minutes": 10 }: the player puts it on from the bag, two dark horns grow out over the hero\'s round portrait with a dark red ring, for everybody at the table, and it is gone from the bag. When the time is over the horns crumble to dust. A second one begins the time again.',
+      id: 'demon is the only one so far',
+      minutes: 'real minutes, a whole number from 1 to 60. The game keeps the time, also over a reload.',
+      gameMaster: 'He knows it as long as it lasts, so people and goblins see it and react. It changes no number. What a guard or a goblin does then belongs in the section\'s dmInstructions, if you want something of your own.',
+      needs: 'property external, a duration that is not "permanent", impact "n/a"',
+      example: { op: 'item.upsert', address: 'item:<camp>/equipment/Demon Horns', data: { icon: '/icons/demon_horns.svg', type: 'accessory', duration: '10 minutes', impact: 'n/a', property: 'external', description: 'Small black horns on a leather band, still warm. Whoever puts them on looks like a demon for ten minutes.', look: { id: 'demon', minutes: 10 } } },
     },
     pages: {
       what: 'A book, a letter, a diary, a map. Its key is "Open" instead of "Use": on the card as it is found, in the bag, and wherever its name is tapped. It lies large over the dimmed game: a finger turns its pages, on a computer the arrows and the keys, and a book with pictures lies open there, the picture left, the words right. It opens again where one left off. Opening it is free, is no turn, needs no roll and never uses it up.',
@@ -694,8 +718,8 @@ function itemsTopic() {
     },
     commands: [
       `wg get ${at} --field pages   (FREE)`,
-      `wg set ${at} pages:=@pages.json --dry-run   (FREE: the whole list, in order)`,
-      `wg set ${at} pages:=null   (FREE: takes them off; its key is "Use" again)`,
+      `wg set ${at} pages:=@pages.json --dry-run   (the whole list, in order)`,
+      `wg set ${at} pages:=null   (takes them off; its key is "Use" again)`,
     ],
     checks: {
       'WEARABLES, WEARABLE_…, GRADE…': 'wg explain wearables',
@@ -766,8 +790,8 @@ function wearablesTopic() {
     },
     commands: [
       'wg item list <camp>   (FREE: Wearables, To use, Story things, Weapons, and what each piece does)',
-      `wg set ${at} wearable:='{"slot":"back","look":"hood","tint":"#4a3a72"}'   (FREE; wearable:=null: it is no Gear any more)`,
-      `wg set ${at} more:='{"helps":["stealth"]}'   (FREE: the whole of more is written, so read it first: wg get ${at} --field more)`,
+      `wg set ${at} wearable:='{"slot":"back","look":"hood","tint":"#4a3a72"}'   (wearable:=null: it is no Gear any more)`,
+      `wg set ${at} more:='{"helps":["stealth"]}'   (the whole of more is written, so read it first: wg get ${at} --field more)`,
       'wg validate <camp>',
     ],
     checks: {
@@ -781,6 +805,17 @@ function wearablesTopic() {
       GRADES_LEGENDARY: 'a warning: three Legendary things or more in one quest',
     },
   };
+}
+
+/** wg explain battle: the file of a maker's own battle, or null while making one is not open (games.js). */
+function battle() {
+  const games = require('./games');
+  return games.gamesOpen() ? games.battleTopic() : null;
+}
+/** wg explain looks: its own places and enemies, or null while making a battle is not open. */
+function looks() {
+  const games = require('./games');
+  return games.gamesOpen() ? games.looksTopic() : null;
 }
 
 function topic(name, page) {
@@ -822,7 +857,12 @@ function topic(name, page) {
     case 'items': return itemsTopic();
     case 'game':
     case 'level': // what validate calls it
-    case 'games': return require('./games').gamesTopic();
+    case 'games': return page === 'battle' ? battle() : page === 'looks' ? looks() : require('./games').gamesTopic();
+    case 'battles':
+    case 'battle': return battle();
+    case 'paint':
+    case 'look':
+    case 'looks': return looks();
     case 'gallery': // what an agent types when it means the page's paintings
     case 'showcase': return showcaseTopic();
     case 'act': // what an agent types when it means the chapters of the story
@@ -831,6 +871,6 @@ function topic(name, page) {
   }
 }
 
-const TOPICS = ['epic', 'story', 'workflow', 'style', 'billing', 'content', 'addresses', 'exit-codes', 'loop', 'limits', 'cinematics', 'fightpics', 'music', 'moments', 'deeds', 'choices', 'stay', 'opening', 'echoes', 'shops', 'rooms', 'items', 'wearables', 'showcase', 'acts', 'games'];
+const TOPICS = ['epic', 'story', 'workflow', 'style', 'billing', 'content', 'addresses', 'exit-codes', 'loop', 'limits', 'cinematics', 'fightpics', 'music', 'moments', 'deeds', 'choices', 'stay', 'opening', 'echoes', 'shops', 'rooms', 'items', 'wearables', 'showcase', 'acts', 'games', ...(require('./games').gamesOpen() ? ['battle', 'looks'] : [])];
 
 module.exports = { topic, TOPICS, STYLE, CONTENT, ADDRESSES, EXIT_HELP, LOOP, billingTopic, storyTopic, musicTopic, momentsTopic, deedsTopic, openingTopic, itemsTopic, wearablesTopic, showcaseTopic, actsTopic, ITEM_ICONS };

@@ -5,6 +5,7 @@ const { formatAddress } = require('../address');
 const { WB, addr, campaignDoc, sceneDoc, questFlow } = require('../resolve');
 const { STORY_SPEC, storySpecFor, BEAT_MARKER } = require('../snapshots/author/storyCraft');
 const BILLING = require('../snapshots/billing.json');
+const { gamesOpen } = require('../games');
 
 /**
  * wg check <quest|scene>: what an epic quest carries (wg explain epic), counted scene by scene (FREE, reads only).
@@ -168,7 +169,7 @@ async function checkBranch(read, { branch, at, last, spec, campaign, faces, newH
   if (!deeds.length) askYourself.push('No kind-or-cruel moment here (right for about every other scene): is there something to work out, trick or get past, with two ways to do it?');
   return {
     address: at, name: str(branch.objectiveTitle) || str(branch.locationName),
-    has: { rooms: rooms.length, quietRooms: quiet.length, pictures: pictures.length, sounds: heard, finds: finds.size, fights: fights.length, choicesThatAct: choices.length, kindOrCruel: deeds.length, paintingsToDiscover: discover.length, people: cast.length, movie: !!branch.openingFilm },
+    has: { rooms: rooms.length, quietRooms: quiet.length, pictures: pictures.length, sounds: heard, finds: finds.size, fights: fights.length, games: rooms.filter((r) => r.level).length, choicesThatAct: choices.length, kindOrCruel: deeds.length, paintingsToDiscover: discover.length, people: cast.length, movie: !!branch.openingFilm },
     broken, toWrite, toPaint, ideas, askYourself,
     // for whoever looks at the whole quest (not in the answer)
     more: { unused, order: rooms.map((r) => r.pillar || '').join(' > '), text: JSON.stringify(rooms) },
@@ -193,6 +194,8 @@ function checkQuest(scenes, { base, planned, first }) {
   if (planned > n) ideas.push({ what: `${n} of ${planned} planned scenes are written`, do: `wg scene add quest:${base} --data @scene.json` });
   if (!ways.some((w) => w.has.choicesThatAct)) ideas.push({ what: 'A choice that acts the moment one taps, at the one place that deserves it', do: 'wg explain choices' });
   if (!ways.some((w) => w.has.paintingsToDiscover)) ideas.push({ what: 'Things to discover in a painting, in about every other scene (free, once it is painted)', do: `wg discover quest:${base}` });
+  // (a game seen through the hero's eyes: one in a quest at least; only while wg has the commands for it)
+  if (gamesOpen() && !ways.some((w) => w.has.games)) ideas.push({ what: "No battle seen through the hero's eyes yet: at a wall, a gate, a bridge or a ship, in the middle of a scene", do: 'wg explain games' });
   if (!first.remembers) ideas.push({ what: 'Something the heroes did that comes back in a later room', do: 'wg explain echoes' });
   // an order of rooms that repeats is felt long before anybody can say why
   const orders = scenes.map((s) => s.ways[0] && s.ways[0].more.order);
@@ -212,13 +215,13 @@ function toText(d) {
     L.push('', `${s.address}  ${s.name}`,
       `  ${[some(h.rooms, 'room'), `${h.quietRooms} quiet`, some(h.pictures, 'picture moment'), some(h.sounds, 'sound'), some(h.finds, 'thing', 'things') + ' to find', some(h.fights, 'fight'), h.choicesThatAct ? some(h.choicesThatAct, 'choice') + ' that act' + (h.choicesThatAct === 1 ? 's' : '') : null, h.kindOrCruel ? 'kind or cruel' : null, h.movie ? 'a movie' : null].filter(Boolean).join(' · ')}`);
     group('BROKEN, the players would notice:', s.broken);
-    group('To write (free):', s.toWrite);
+    group('To write:', s.toWrite);
     group('To paint:', s.toPaint);
     group('Ideas:', s.ideas);
     if (s.askYourself.length) L.push('  Ask yourself:', ...s.askYourself.map((q) => `  ? ${q}`));
     if (!s.broken.length && !s.toWrite.length && !s.toPaint.length) L.push('  Everything is there.');
   }
-  if (d.quest && (d.quest.toWrite.length || d.quest.ideas.length)) { L.push('', 'THE WHOLE QUEST'); group('To write (free):', d.quest.toWrite); group('Ideas:', d.quest.ideas); }
+  if (d.quest && (d.quest.toWrite.length || d.quest.ideas.length)) { L.push('', 'THE WHOLE QUEST'); group('To write:', d.quest.toWrite); group('Ideas:', d.quest.ideas); }
   L.push('', 'No program can tell, so look yourself:', ...d.askYourself.map((q) => `? ${q}`), '', d.verdict);
   return L.join('\n');
 }

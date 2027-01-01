@@ -193,7 +193,7 @@ function ledgerFind(env, predicate) {
 }
 
 module.exports = {
-  DEFAULT_API, wgHome, files, normalizeApi, apiOrigin, tokenTransportProblem, tokenRefusal,
+  DEFAULT_API, LOCAL_HOSTNAMES, wgHome, files, normalizeApi, apiOrigin, tokenTransportProblem, tokenRefusal,
   loadCredentials, saveProfile, removeProfileToken, resolveAuth, tokenPrefix,
   loadPendingLogin, savePendingLogin, clearPendingLogin, ledgerGet, ledgerPut, ledgerFind,
 };

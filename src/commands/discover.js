@@ -1,5 +1,6 @@
 'use strict';
 
+const BILLING = require('../snapshots/billing.json');
 const { usage } = require('../exit');
 const { formatAddress } = require('../address');
 const { WB, addr, chapterOf, branchDoc } = require('../resolve');
@@ -15,7 +16,7 @@ const { submitBatch } = require('./author');
  *   section:… --say "<name>=<line>"  rewrite the line of one thing (repeatable)
  *   section:… --off / --on        never show them there / show them again
  *
- * All free. A read never replaces things that are there unless --again.
+ * No price of its own. A read never replaces things that are there unless --again.
  */
 
 const VERY_LONG = 30 * 60 * 1000;
@@ -52,8 +53,8 @@ function withLines(things, says) {
 const discover = {
   name: 'discover',
   aliases: ['hotspots read', 'painting read'],
-  summary: 'FREE: things to discover in a painting. On a section: AI looks at its painting once, picks 3 to 5 things and writes a line for each; players see the painting glow, tap what catches the light, read the lines at once, and get 10 XP for all of them. On a quest, a chapter or the world: one painting in about every other scene. Your own things and lines: --things, --say. Never on more than one painting in a scene',
-  cost: 'free',
+  summary: 'Things to discover in a painting. On a section: AI looks at its painting once, picks 3 to 5 things and writes a line for each; players see the painting glow, tap what catches the light, read the lines at once, and get 10 XP for all of them. On a quest, a chapter or the world: one painting in about every other scene. Your own things and lines: --things, --say. Never on more than one painting in a scene',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'section-quest-chapter-or-campaign-address', required: true }],
   flags: [
@@ -100,7 +101,7 @@ const discover = {
       ...(f.quote ? { dryRun: true } : {}),
     };
     const r = await ctx.api().request('POST', `${WB}/author/hotspots`, { body, timeoutMs: VERY_LONG, retries: 0 });
-    ctx.out.cost({ charged: 0, free: true });
+    ctx.out.cost({ credits: 0, ...(f.quote || !r.written ? { free: true } : { writing: BILLING.writing }) });
     const paintings = (r.paintings || []).map(({ mapName: m, questId, sceneNumber, branchIndex, sectionIndex, ...p }) => ({
       address: formatAddress({ kind: 'section', campaign: a.campaign, mapName: m, questId, sceneNumber, branchIndex, sectionIndex }), ...p,
     }));

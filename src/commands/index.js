@@ -9,6 +9,8 @@ const COMMANDS = [
   ...require('./memory'),
   ...require('./choice'),
   ...require('./stay'),
+  ...require('./game'),
+  ...require('./look'),
   ...require('./story'),
   ...require('./check'),
   ...require('./storyReview'),

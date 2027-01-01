@@ -6,15 +6,22 @@ const { SITE } = require('./budget');
 
 const DONE = ['completed', 'failed', 'paused'];
 
+/** A step as a person reads it. A look's says which one it is of and which go (lib/looks/contract.js stepName); every other is its own name. */
+const GOES = { first: 'the first picture', rest: 'the rest of its pictures', again: 'one picture anew', free: 'one picture anew, at our cost' };
+function stepWords(step) {
+  const m = /^look-(first|rest|again|free)-[a-z-]+@([a-z0-9-]+)$/.exec(String(step));
+  return m ? `${m[2]}: ${GOES[m[1]]}` : step;
+}
+
 function describeEvent(ev) {
   const d = ev.data || {};
   switch (ev.event) {
     case 'build-job-started': return 'started';
-    case 'build-step-started': return `> ${d.step}`;
+    case 'build-step-started': return `> ${stepWords(d.step)}`;
     case 'build-job-progress': return d.message ? `  ${d.message}${d.detail ? ` (${d.detail})` : ''}` : null;
-    case 'build-step-charged': return `  charged ${d.cost} credit(s) for ${d.step}${d.actualCost !== undefined ? ` (job total ${d.actualCost})` : ''}`;
-    case 'build-job-step-complete': return `ok ${d.step}`;
-    case 'build-job-step-failed': return `x ${d.step}: ${d.error || 'failed'}`;
+    case 'build-step-charged': return `  charged ${d.cost} credit(s) for ${stepWords(d.step)}${d.actualCost !== undefined ? ` (job total ${d.actualCost})` : ''}`;
+    case 'build-job-step-complete': return `ok ${stepWords(d.step)}`;
+    case 'build-job-step-failed': return `x ${stepWords(d.step)}: ${d.error || 'failed'}`;
     case 'build-job-paused': {
       if (d.worldBudget) return `paused: ${d.worldBudget.left} of the ${d.worldBudget.limit} credits you may use are left`;
       return `paused${d.reason ? `: ${d.reason}` : ''}${d.cap !== undefined ? ` (${d.spentToday}/${d.cap} credits today)` : ''}`;
@@ -46,9 +53,14 @@ async function watchJob(ctx, jobId, { cursor = 0, timeoutSec } = {}) {
     // (an agent's own shell may stop a command that outlasts its limit)
     const left = perSecond > 0 ? Math.ceil((deadline - Date.now()) / perSecond) : 0;
     const wait = Math.max(0, Math.min(waitParam, left));
-    const page = await api.get(`${WB}/jobs/events`, {
-      query: { jobId, after, wait }, timeoutMs: (wait + 30) * 1000,
-    });
+    let page;
+    try {
+      page = await api.get(`${WB}/jobs/events`, { query: { jobId, after, wait }, timeoutMs: (wait + 30) * 1000 });
+    } catch (err) {
+      // the line broke, or the server is starting anew: what was paid for goes on without us, so the next step is to look again, not to buy again
+      if (err instanceof CliError && err.exit === EXIT.SERVER && !(err.extra.next || []).length) err.extra.next = [`wg jobs watch ${jobId}`];
+      throw err;
+    }
     for (const ev of page.events || []) {
       count += 1;
       const line = describeEvent(ev);

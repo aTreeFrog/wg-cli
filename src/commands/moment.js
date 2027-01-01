@@ -103,8 +103,8 @@ const show = {
 
 const tune = {
   name: 'moment tune',
-  summary: 'Tune the branch\'s ambush (free, versioned): difficulty, which enemies appear, which NPCs must be spared',
-  cost: 'free',
+  summary: 'Tune the branch\'s ambush (versioned): difficulty, which enemies appear, which NPCs must be spared',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'branch-address', required: true }],
   flags: [

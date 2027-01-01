@@ -5,13 +5,14 @@ const { WB, addr, campaignDoc, questList, chapterOf } = require('../resolve');
 const { mapAddresses, formatAddress } = require('../address');
 const { cliFix } = require('../review');
 const { truncate } = require('../util');
-const { PAID_FLAGS, paidJob, quoteJob, confirmSpend, runJob, knownJob } = require('../paid');
+const { PAID_TIMEOUT_MS } = require('../http');
+const { PAID_FLAGS, paidJob, quoteJob, confirmSpend, runJob, knownJob, accountState, reportBalance } = require('../paid');
 
 /** Where a campaign stands (the same names as the server's lib/publishing/campaignPublish.js publishStatusOf). */
 function publishStatusOf(c) {
   if (c && c.published && c.adminApproved) return 'live';
-  if (c && c.published) return 'hidden';
   if (c && c.publishRequestedAt) return 'waiting';
+  if (c && c.published) return 'hidden';
   return 'draft';
 }
 
@@ -63,8 +64,8 @@ function oneShotConfig({ name, displayName, prompt, theme, imageProvider, scenes
 
 const create = {
   name: 'create',
-  summary: 'Create a campaign. Default: the FREE starter (campaign + act 1/chapter 1 + seeded items) that your agent then writes; --build runs the server\'s paid AI build instead',
-  cost: 'free',
+  summary: 'Create a campaign. Default: the starter (campaign + act 1/chapter 1 + seeded items) that your agent then writes; --build runs the server\'s paid AI build instead',
+  cost: 'writing',
   scope: 'edit',
   args: [{ name: 'name', required: true }],
   flags: [
@@ -75,7 +76,7 @@ const create = {
     { name: 'theme', type: 'string', default: 'fantasy', summary: 'game theme (wg themes)' },
     { name: 'chapter-label', type: 'string', summary: 'map pin label for act 1 / chapter 1' },
     { name: 'chapter-objective', type: 'string' },
-    { name: 'starter', type: 'boolean', summary: 'the free starter (the default)' },
+    { name: 'starter', type: 'boolean', summary: 'the starter (the default)' },
     { name: 'build', type: 'string', choices: ['one-shot', 'chapter'], summary: 'paid AI build: one-shot (whole campaign job) or chapter (starter + the 1-quest chapter build)' },
     { name: 'scenes', type: 'number', default: 3, summary: 'scenes in the one-shot quest (--build one-shot)' },
     ...PAID_FLAGS,
@@ -92,13 +93,13 @@ const create = {
     ctx.world = name;
     if (flags.build === 'one-shot') return createOneShot(ctx, name, prompt);
 
-    // Starter (free). For --build chapter, quote BEFORE creating anything.
+    // Starter. For --build chapter, quote BEFORE creating anything.
     let chapterQuote = null;
     if (flags.build === 'chapter') {
       const probe = { campaignName: name, act: 1, chapter: 1, numberOfQuests: 1, defaultSceneCount: 1, defaultBranchCount: 1, scenesPerQuest: [1], questConfig: [{ sceneCount: 1, branchCount: 1 }], musicMode: 'library', aiProvider: 'gemini' };
       chapterQuote = await quoteJob(ctx, 'chapter-full', probe);
       if (!confirmSpend(ctx, chapterQuote, { what: 'the 1-quest chapter build' })) {
-        return { quote: chapterQuote.quoted, plan: 'starter (free) + chapter-full build', spent: false };
+        return { quote: chapterQuote.quoted, plan: 'starter + chapter-full build', spent: false };
       }
     }
     const chapter = {};
@@ -128,8 +129,8 @@ const create = {
       const job = await runJob(ctx, { jobType: 'chapter-full', config: r.next.uiStarter.body, label: 'starter chapter build' });
       return { ...data, build: job };
     }
-    ctx.out.cost({ credits: 0, free: true });
-    ctx.out.next(`wg apply --example --campaign ${name} --out ops.json   # a playable first quest to edit (free; writes a local file)`);
+    ctx.out.cost({ credits: 0, writing: BILLING.writing });
+    ctx.out.next(`wg apply --example --campaign ${name} --out ops.json   # a playable first quest to edit (writes a local file)`);
     ctx.out.next('wg explain epic   # what makes a quest a great one, to read before the first scene');
     ctx.out.next(`wg validate ${name}`);
     ctx.out.next(`wg schema scene.insert`);
@@ -139,7 +140,7 @@ const create = {
     const title = (r.campaign && (r.campaign.displayName || r.campaign.name)) || name;
     ctx.out.human = [
       `Created "${title}" (campaign:${name}): act 1 / chapter 1 at chapter:${name}/${mapName}${seeded.length ? `, with ${seeded.join(', ')}` : ''}.`,
-      'It has no quest yet. Write one (free): the first "next" line saves a playable first quest you can edit.',
+      'It has no quest yet. Write one: the first "next" line saves a playable first quest you can edit.',
       ...data.warnings.map((w) => `warning ${w.code || ''}${w.address ? ` @ ${w.address}` : ''}: ${w.message || ''}`),
     ].join('\n');
     return data;
@@ -351,8 +352,12 @@ const del = {
 };
 
 // ---------------------------------------------------------------------------
-// publishing: wg publish / wg unpublish (free; the server runs the content scan, lib/publishing/campaignPublish.js)
+// publishing: wg publish / wg unpublish (the server checks the whole world, lib/publishing/campaignPublish.js). Its maker pays for
+// that, before it starts (lib/publishing/publishPrice.js): 5 credits at the least, more for a big world, later only for what is new. The site
+// says the price, and 0 when nothing is due.
 // ---------------------------------------------------------------------------
+
+const BILLING = require('../snapshots/billing.json');
 
 const PUBLISH_STATUS = Object.freeze({
   live: 'live: on the play page for every player',
@@ -361,47 +366,92 @@ const PUBLISH_STATUS = Object.freeze({
   draft: 'a draft: only you can see it (wg publish sends it)',
 });
 
-/** The play page of the site this CLI talks to. */
-function playPageOf(ctx) {
-  try { return `${new URL(ctx.api().api).origin}/play`; } catch { return '/play'; }
+/** What a price is for: ", for 86 pictures and all the words". Nothing from a site that does not say. */
+function forWhat({ priceFor: f } = {}) {
+  if (!f) return '';
+  const pictures = f.pictures ? `${f.pictures} ${f.first ? '' : 'new '}picture${f.pictures === 1 ? '' : 's'}` : '';
+  return `, for ${[pictures, f.first ? 'all the words' : f.people ? 'all the words, because its people changed' : f.characters ? 'the new words' : ''].filter(Boolean).join(' and ')}`;
 }
+const priceOf = (s) => `${s.price} credit${s.price === 1 ? '' : 's'}${forWhat(s)}`;
+
+/** The play page of the site this CLI talks to. */
+function pageOf(ctx, page) {
+  try { return `${new URL(ctx.api().api).origin}${page}`; } catch { return page; }
+}
+const playPageOf = (ctx) => pageOf(ctx, '/play');
 
 function flaggedText(r) {
-  const flags = [...(r.flags || []).map((f) => `${f.location}: ${f.category}${f.excerpt ? ` ("${truncate(f.excerpt, 90)}")` : ''}`),
+  const flags = [...(r.flags || []).map((f) => `${f.location}: ${f.category}${f.excerpt ? ` ("${truncate(f.excerpt, 90)}")` : ''}${f.why ? `. ${f.why}` : ''}`),
     ...(r.profanityFlags || []).map((f) => `${f.location}: ${(f.words || []).join(', ')} in "${truncate(f.excerpt || '', 60)}"`)];
   return flags;
 }
 
 const publish = {
   name: 'publish',
-  summary: "Publish a campaign: an admin puts it on the play page in one step; anyone else sends it for an admin's one-tap OK (free; the content scan runs first)",
-  cost: 'free',
+  summary: "Publish a campaign: an admin puts it on the play page in one step; anyone else sends it for an admin's one-tap OK (PAID: 5 at the least, more when it has more than about 30 pictures; later only for what is new)",
+  cost: 'charged',
   scope: 'edit',
   args: [{ name: 'campaign', required: true }],
   flags: [
     { name: 'status', type: 'boolean', summary: 'only say where it stands (live, hidden, waiting or draft); change nothing' },
     { name: 'hidden', type: 'boolean', summary: 'admins: publish it without listing it on the play page' },
+    ...PAID_FLAGS,
   ],
-  examples: ['wg publish ember-vale', 'wg publish ember-vale --status'],
+  examples: ['wg publish ember-vale --quote', 'wg publish ember-vale', 'wg publish ember-vale --status'],
   async run(ctx) {
     const a = addr(ctx, ctx.args[0], ['campaign']);
+    const s = await ctx.api().get(`${WB}/publish`, { query: { campaignName: a.campaign } });
+    const price = s.price || 0; // (a site from before it says nothing: nothing is due)
     if (ctx.flags.status) {
-      const s = await ctx.api().get(`${WB}/publish`, { query: { campaignName: a.campaign } });
-      ctx.out.human = `${s.displayName || a.campaign} is ${PUBLISH_STATUS[s.status] || s.status}`;
+      ctx.out.human = `${s.displayName || a.campaign} is ${PUBLISH_STATUS[s.status] || s.status}${price ? `. Publishing it costs ${priceOf(s)}` : ''}`;
       return s;
     }
-    const r = await ctx.api().post(`${WB}/publish`, {
-      campaignName: a.campaign, action: 'publish', ...(ctx.flags.hidden ? { showOnPlayPage: false } : {}),
-    });
+    if (price || ctx.flags.quote) {
+      const quote = { quoted: price, ...(await accountState(ctx)) };
+      if (!confirmSpend(ctx, quote, { what: `publishing ${a.campaign}${forWhat(s)}` })) return { ...s, quote: price, spent: false };
+    }
+    let r;
+    try {
+      r = await ctx.api().post(`${WB}/publish`, {
+        campaignName: a.campaign, action: 'publish', ...(ctx.flags.hidden ? { showOnPlayPage: false } : {}), ...(price ? { maxCredits: price } : {}),
+      }, { timeoutMs: PAID_TIMEOUT_MS });
+    } catch (e) {
+      if (e instanceof CliError && (e.code === 'NO_ANSWER' || e.exit === EXIT.SERVER)) {
+        e.extra.next = [`wg publish ${a.campaign} --status`];
+        if (price) {
+          // no answer, or a broken one: the site knows whether it was paid
+          const now = await ctx.api().get(`${WB}/publish`, { query: { campaignName: a.campaign }, retries: 0 }).catch(() => null);
+          const paid = !!now && now.price === 0;
+          e.message += paid ? ` The ${price} credits are paid: trying again costs nothing.` : ' Nothing is paid for twice, also when you try again.';
+          if (paid) {
+            ctx.out.cost({ charged: price });
+            await reportBalance(ctx, now.creditsRemaining);
+          }
+        }
+      }
+      throw e;
+    }
+    if (price) {
+      ctx.out.cost({ charged: r.charged || 0 });
+      await reportBalance(ctx, r.creditsRemaining);
+    }
+    const again = price ? ' Trying again costs nothing more.' : '';
     if (r.status === 'rejected') {
       const flags = flaggedText(r);
-      throw new CliError(EXIT.MODERATION, 'CONTENT_FLAGGED', `The content scan flagged ${flags.length} thing(s), so "${a.campaign}" was not published. Rewrite them, then run wg publish again: ${flags.slice(0, 5).join('; ')}`, {
+      throw new CliError(EXIT.MODERATION, 'CONTENT_FLAGGED', `The content scan flagged ${flags.length} thing(s), so "${a.campaign}" was not published. Rewrite them, then run wg publish again${price ? ' (it costs only for what is new)' : ''}: ${flags.slice(0, 5).join('; ')}`, {
         data: { status: 'rejected', flags: r.flags || [], profanityFlags: r.profanityFlags || [] },
         next: [`wg publish ${a.campaign}`],
       });
     }
+    // somebody has to look at a passage or a picture before an admin publishes it: only the World Builder page shows them
+    if (r.status === 'look') {
+      const list = Array.isArray(r.concerns) ? r.concerns : [];
+      throw new CliError(EXIT.MODERATION, 'LOOK_FIRST', `"${a.campaign}" was not published yet: ${list.length} thing(s) to look at first, on the World Builder page (${pageOf(ctx, '/world-builder')}): ${list.slice(0, 5).map((c) => `${c.location}: ${c.category}`).join('; ')}`, {
+        data: { status: 'look', concerns: list },
+      });
+    }
     if (r.status === 'error' || r.ok === false) {
-      throw new CliError(EXIT.SERVER, 'SCAN_FAILED', `${r.error || 'The content scan failed'}: nothing changed. Try again in a minute.`, { next: [`wg publish ${a.campaign}`] });
+      throw new CliError(EXIT.SERVER, 'SCAN_FAILED', `${r.error || 'The content scan failed. Please try again in a minute.'} Nothing changed.${again}`, { next: [`wg publish ${a.campaign}`] });
     }
     const where = r.status === 'live' ? `${PUBLISH_STATUS.live} (${playPageOf(ctx)})` : PUBLISH_STATUS[r.status] || r.status;
     ctx.out.human = `${r.displayName || a.campaign} is ${where}`;

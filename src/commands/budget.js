@@ -47,7 +47,7 @@ function settled(ctx, m, asked) {
   if (saidNo(m)) {
     throw new CliError(EXIT.TOKEN_CAP, 'BUDGET_REFUSED', m.left > 0
       ? `They said no to more. You may still use the ${m.left} that ${m.left === 1 ? 'is' : 'are'} left. After that keep writing, and ${NOT_AGAIN}.`
-      : `They said no. Keep writing, it is free, and ${NOT_AGAIN}.`, { data: view(m), next: [], told: true });
+      : `They said no. Keep writing, it costs next to nothing, and ${NOT_AGAIN}.`, { data: view(m), next: [], told: true });
   }
   if (!(m.left > 0)) {
     throw new CliError(EXIT.TOKEN_CAP, 'BUDGET_USED_UP', `Nothing is asked right now, and the ${m.limit} you may use${on(m)} are used up. ${ASK_ONCE}`, { data: view(m), next: [askCommand(m)], told: true });

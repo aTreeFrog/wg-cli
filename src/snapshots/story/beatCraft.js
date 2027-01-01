@@ -338,7 +338,7 @@ ${always}`;
   const REQUIREMENT_TEXT = Object.freeze({
     beats: `**Beats**: each section's content has its planned number of beats (${BEATS.min}-${BEATS.max}), ONE beat per entry, each ONE short message of about ${L.beatTarget} characters and ${L.beatMax} at most${simple ? ', in plain everyday words' : ''}, ending with exactly one "${STOP}" and nothing after it`,
     hooks: `**Hooks**: each beat names 1-2 concrete things the players can act on, inside the moment, in the section's pillar style (see PILLAR HOOK TYPES below). What each reveals or costs goes in dmInstructions`,
-    dmInstructions: `**dmInstructions**: 4-8 bullets per section (PRIMARY GOAL, at most one beat per turn and only when the player's action calls for it, then WAIT, one bullet per thing the beats name, likely approaches, what not to reveal early, "Section complete when: [exit event]"). Never a count of interactions`,
+    dmInstructions: `**dmInstructions**: 4-8 bullets per section: a world, not a script (PRIMARY GOAL; what is true here; who wants what, and how one sees it at once; four to six things one can try here, one bullet per thing the beats name, with what comes of each: a good idea nobody thought of works too, a bad roll brings trouble, never a wall and never a fight by itself; at most one beat per turn and only when the player's action calls for it, then WAIT; what not to reveal early; "Section complete when: [exit event]"). Never a count of interactions, never the suggested replies, and at most one line to be said word for word`,
   });
 
   /** The schema's descriptions. */

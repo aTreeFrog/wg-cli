@@ -1,0 +1,330 @@
+{
+ "open": true,
+ "kinds": {
+  "battle": {
+   "v": 1,
+   "is": "A battle seen through your hero's eyes: enemies come in waves, the hero shoots, strikes and holds a shield, and a boss can come at the end. One to three minutes, one thumb. It always has a Skip.",
+   "fits": "holding a gate, a deck, a bridge as wide as a street, a yard, a camp; anything where they come at the hero over open ground"
+  }
+ },
+ "ready": {
+  "run": {
+   "is": "An escape: a stone as big as a house rolls after the hero, over a bridge and through a tunnel of snakes. About a minute. Ready as it is; only its words can be changed.",
+   "how": "wg explain games, data.games.run and data.putTheRun"
+  }
+ },
+ "notThere": [
+  {
+   "wish": "sneaking past somebody",
+   "say": "Sneaking is not possible as a game yet. The Game Master can play it with you in the chat, with dice. Or I can make a battle: hold the place until the way out is clear. Which one?"
+  },
+  {
+   "wish": "a giant",
+   "say": "A giant is not possible yet. I can make a boss as big as a very big man, who fights one against one. Shall I?"
+  },
+  {
+   "wish": "somebody huge who throws things",
+   "say": "Nobody huge throws things yet. I can make a group that throws from far off, and a boss who comes at the end. Shall I?"
+  },
+  {
+   "wish": "a chase, riding, flying or driving",
+   "say": "A chase of your own is not possible yet. There is one escape that is ready as it is: a giant stone rolls after the hero. Or I can make a battle where they come at you and you hold your ground. Which one?"
+  },
+  {
+   "wish": "friends one can see fighting",
+   "say": "Friends can be heard in a battle, not seen. I can give one of them a name and lines. Shall I?"
+  },
+  {
+   "wish": "a puzzle, a race, or walking around freely",
+   "say": "That is not possible as a game yet. The Game Master can play it with you in the chat, and a battle can stand before or after it. Shall I?"
+  }
+ ],
+ "limits": {
+  "bytes": 32768,
+  "depth": 8,
+  "id": 30,
+  "key": 20,
+  "title": 60,
+  "foes": 5,
+  "bodies": 3,
+  "archers": 1,
+  "bosses": 1,
+  "rounds": 5,
+  "seconds": 200,
+  "roundSeconds": [
+   15,
+   90
+  ],
+  "waves": 40,
+  "volleys": 8,
+  "volleysApart": 3.4,
+  "waveEvery": 2,
+  "bossBefore": 30,
+  "handSeconds": 160,
+  "fewest": {
+   "plain": 3,
+   "boss": 2
+  },
+  "calm": 100,
+  "name": 30,
+  "roundName": 40,
+  "strike": 20,
+  "who": 20,
+  "line": 60,
+  "lines": 12,
+  "cardTitle": 60,
+  "cardText": 200,
+  "cardPlace": 60,
+  "label": 60,
+  "note": 500,
+  "gives": 3,
+  "givesCount": 5,
+  "paint": [
+   10,
+   400
+  ],
+  "guide": 200
+ },
+ "pace": {
+  "length": {
+   "short": 22,
+   "normal": 34,
+   "long": 48
+  },
+  "strength": {
+   "easy": 3,
+   "usual": 4,
+   "hard": 5
+  },
+  "boss": 50
+ },
+ "battle": {
+  "health": [
+   "weak",
+   "usual",
+   "tough"
+  ],
+  "is": [
+   "it",
+   "he",
+   "she",
+   "they"
+  ],
+  "sounds": [
+   "small",
+   "rough",
+   "armor",
+   "huge",
+   "ghost"
+  ],
+  "length": [
+   "short",
+   "normal",
+   "long"
+  ],
+  "strength": [
+   "easy",
+   "usual",
+   "hard"
+  ],
+  "from": [
+   "left",
+   "middle",
+   "right"
+  ],
+  "places": {
+   "ours:field": "an open snow field before the woods, at night",
+   "ours:woods": "the edge of a dark winter forest",
+   "ours:tar-field": "a trampled snow field with burning tar"
+  },
+  "enemies": {
+   "ours:goblin": "charger",
+   "ours:goblin-shield": "shieldbearer",
+   "ours:goblin-archer": "archer",
+   "ours:goblin-king": "duelist"
+  },
+  "types": {
+   "charger": {
+    "is": "runs at the hero in groups; the enemy most battles are made of",
+    "tall": [
+     1,
+     1.95
+    ],
+    "usualTall": 1.48,
+    "look": "ours:goblin",
+    "sounds": "small",
+    "how": {
+     "row": {
+      "is": "side by side over the open ground",
+      "most": 6
+     },
+     "line": {
+      "is": "one behind the other, weaving",
+      "most": 7
+     },
+     "rush": {
+      "is": "all at once, right up to the hero",
+      "most": 6,
+      "besideTheBoss": true
+     },
+     "pile": {
+      "is": "three on each other's shoulders",
+      "most": 6,
+      "of": 3,
+      "besideTheBoss": true
+     },
+     "grab": {
+      "is": "one dives at the shield and hangs on it",
+      "most": 1,
+      "besideTheBoss": true
+     }
+    }
+   },
+   "shieldbearer": {
+    "is": "walks up behind a shield; arrows stick in it until it is lowered",
+    "tall": [
+     0.7,
+     1.45
+    ],
+    "usualTall": 1.08,
+    "look": "ours:goblin-shield",
+    "sounds": "armor",
+    "how": {
+     "wall": {
+      "is": "shield beside shield",
+      "most": 4
+     },
+     "ram": {
+      "is": "runs the hero down with the shield",
+      "most": 2,
+      "besideTheBoss": true
+     }
+    }
+   },
+   "archer": {
+    "is": "stays far off and shoots or throws; only the shield answers that",
+    "tall": [
+     1,
+     1.6
+    ],
+    "usualTall": 1.3,
+    "look": "ours:goblin-archer",
+    "sounds": "small",
+    "how": {
+     "volley": {
+      "is": "they shoot together",
+      "most": 6,
+      "besideTheBoss": true
+     }
+    }
+   },
+   "duelist": {
+    "is": "the boss: a fencer who comes alone in the last round, falls only after a real duel",
+    "tall": [
+     1.1,
+     2.3
+    ],
+    "usualTall": 1.7,
+    "look": "ours:goblin-king",
+    "sounds": "rough",
+    "how": {
+     "duel": {
+      "is": "one against one",
+      "most": 1,
+      "besideTheBoss": true
+     }
+    }
+   }
+  }
+ },
+ "painting": {
+  "pieces": {
+   "place": [
+    "tall",
+    "wide",
+    "front"
+   ],
+   "charger": [
+    "design",
+    "sheet-a",
+    "sheet-b"
+   ],
+   "shieldbearer": [
+    "design",
+    "sheet-a",
+    "sheet-b"
+   ],
+   "duelist": [
+    "design",
+    "sheet-a",
+    "sheet-b"
+   ],
+   "archer": [
+    "design",
+    "sheet-a",
+    "thrown"
+   ]
+  },
+  "pieceNames": {
+   "tall": "the place on a phone",
+   "wide": "the place on a computer",
+   "front": "what one stands behind",
+   "design": "what it looks like",
+   "sheet-a": "its first six poses",
+   "sheet-b": "its other poses",
+   "thrown": "what it throws"
+  },
+  "versions": 8,
+  "change": 300,
+  "looksAWorld": 40,
+  "beforePurchase": 5,
+  "looksADay": 20,
+  "credits": {
+   "place": {
+    "first": 4,
+    "rest": 5,
+    "whole": 9
+   },
+   "enemy": {
+    "first": 4,
+    "rest": 9,
+    "whole": 13
+   },
+   "archer": {
+    "first": 4,
+    "rest": 8,
+    "whole": 12
+   },
+   "again": {
+    "sheet": 5,
+    "picture": 4
+   }
+  }
+ },
+ "looks": {
+  "ice-ship": {
+   "for": "place",
+   "is": "the deck of a wooden ship frozen into the ice, seen over its rail: snow, ice cliffs and mountains under a golden sky"
+  },
+  "walrus-pirate": {
+   "for": "charger",
+   "is": "a fat brown walrus with long tusks, in a red pirate coat",
+   "tall": 1.7
+  },
+  "walrus-harpooner": {
+   "for": "archer",
+   "is": "a walrus pirate far off who throws harpoons",
+   "tall": 1.65
+  },
+  "walrus-hatch-bearer": {
+   "for": "shieldbearer",
+   "is": "a walrus pirate behind a wooden hatch cover, which he holds like a shield",
+   "tall": 1.7
+  },
+  "captain-goldtusk": {
+   "for": "duelist",
+   "is": "the walrus captain: huge, one golden tusk, a big hat and a coat with golden epaulets",
+   "tall": 2.3
+  }
+ }
+}

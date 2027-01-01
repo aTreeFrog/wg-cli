@@ -121,7 +121,7 @@ function stayTopic() {
     yourNotes: 'The room itself: one beat that ends on the question, the choice after it, and notes for it only. Everything about the evening is in stay.notes and in the things.',
     steps: [
       `1. The question, with a button that stays: wg set ${S} choice:=@late.json   (wg explain choices)`,
-      `2. The stay: wg set ${S} stay:=@tavern.json   (FREE; stay:=null takes it off)`,
+      `2. The stay: wg set ${S} stay:=@tavern.json   (stay:=null takes it off)`,
       `3. Look: wg stay show ${S}, wg validate <camp>, wg flow quest:<camp>/act1_ch1/Main-1, wg play ${S}`,
     ],
     example: {

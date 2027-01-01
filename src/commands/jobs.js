@@ -6,6 +6,10 @@ const { formatAddress } = require('../address');
 const { watchJob, settleJob, jobView } = require('../jobwatch');
 const { PAID_FLAGS, paidJob, quoteRest, confirmSpend, resumeJob } = require('../paid');
 const { JOB_TYPE: MOVIE_JOB, movieAddressOf } = require('./movie');
+const { JOB: LOOK_JOB, wg, named } = require('../looks');
+
+/** Where one sees what a painting job of a battle made (../looks.js). What failed is asked for by the same command again, never step by step. */
+const looksOf = (s) => (s.jobType === LOOK_JOB && s.campaignName ? ((s.result || {}).looks || []).map((l) => wg('look', 'show', named(s.campaignName, l.lookId))) : []);
 
 /**
  * How a watched job ends here (jobwatch.js settleJob). A movie's job says neither what its pictures look like nor where its
@@ -15,11 +19,12 @@ function settle(ctx, watched) {
   const s = watched.status;
   const at = s.jobType === MOVIE_JOB && !['pending', 'running'].includes(s.status) ? movieAddressOf(ctx, s.jobId) : null;
   if (at) ctx.out.next(`wg movie show ${at}`);
+  for (const n of looksOf(s)) ctx.out.next(n);
   try {
     return settleJob(ctx, watched);
   } catch (e) {
-    // a pause that is not about credits is a restart: the server takes a movie job up again by itself
-    if (s.jobType === MOVIE_JOB && ['JOB_FAILED', 'JOB_PAUSED'].includes(e.code)) e.extra.next = [];
+    // a pause that is not about credits is a restart: the server takes such a job up again by itself
+    if ([MOVIE_JOB, LOOK_JOB].includes(s.jobType) && ['JOB_FAILED', 'JOB_PAUSED'].includes(e.code)) e.extra.next = [];
     throw e;
   }
 }
@@ -54,7 +59,8 @@ const jobsStatus = {
     const failed = (s.steps || []).find((x) => x.status === 'failed');
     const movieAt = s.jobType === MOVIE_JOB ? movieAddressOf(ctx, s.jobId) : null;
     if (movieAt) ctx.out.next(`wg movie show ${movieAt}`);
-    if (s.status === 'failed' && failed && s.jobType !== MOVIE_JOB) ctx.out.next(`wg jobs retry ${s.jobId} ${failed.name}`);
+    for (const n of looksOf(s)) ctx.out.next(n);
+    if (s.status === 'failed' && failed && ![MOVIE_JOB, LOOK_JOB].includes(s.jobType)) ctx.out.next(`wg jobs retry ${s.jobId} ${failed.name}`);
     return { ...jobView(s), events: s.events || null, runningHere: s.runningHere };
   },
 };
@@ -161,7 +167,7 @@ function cinematicsRequest(f) {
 
 const buildScene = {
   name: 'build scene',
-  summary: 'PAID AI build: the server writes a whole new scene into a quest (you can write one yourself for free: wg scene add)',
+  summary: 'PAID AI build: the server writes a whole new scene into a quest (your own agent writes one for next to nothing: wg scene add)',
   cost: 'charged',
   scope: 'generate',
   args: [{ name: 'quest-or-scene-address', required: true }],

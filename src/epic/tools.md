@@ -1,21 +1,21 @@
 # The epic quest: the tools, and when to leave them
 
-One strong thing at a time. A scene that uses every tool is as dull as one that uses none. Free unless a price stands there.
+One strong thing at a time. A scene that uses every tool is as dull as one that uses none. Next to nothing unless a price stands there.
 
 ## Seen
-- **First picture** (4): what the players see first. The place as they meet it. `wg image scene <branch> --first --about "…"`
-- **A painting for every room** (4 each): `wg image scene <section>`, or all that is missing: `wg art <world>`. Write each room's `sectionLocation` well: it is painted from that.
-- **Picture moments** (4, with a sound 9): something has JUST happened, and everybody sees it. Ask about one exact thing: "Has the hero just opened the iron door?" `wg monitor add <section> --question "…" --image "…" --sound "…" --wide`
+- **First picture** (2): what the players see first. The place as they meet it. `wg image scene <branch> --first --about "…"`
+- **A painting for every room** (2 each): `wg image scene <section>`, or all that is missing: `wg art <world>`. Write each room's `sectionLocation` well: it is painted from that.
+- **Picture moments** (2, with a sound 7): something has JUST happened, and everybody sees it. Ask about one exact thing: "Has the hero just opened the iron door?" `wg monitor add <section> --question "…" --image "…" --sound "…" --wide`
   Not for: moods, two in one message, the same thing twice.
-- **A film of a moment** (40, or 60 for half a minute): the one or two moments of a quest that deserve to stop everything. `wg monitor video`
-- **A movie at the start** (13 + 60): scenes that open big: a quest's first, a new land, the last one. Everything in it is already known by the scene's first line; it ends on the place itself, and the chat goes on from there. Look at the three pictures before you film. `wg explain opening`
+- **A film of a moment** (11 for six seconds, 60 for half a minute): the one or two moments of a quest that deserve to stop everything. `wg monitor video`
+- **A movie at the start** (10 + 45): scenes that open big: a quest's first, a new land, the last one. Everything in it is already known by the scene's first line; it ends on the place itself, and the chat goes on from there. Look at the three pictures before you film. `wg explain opening`
   Not for: every scene, or a secret.
-- **Things to discover** (free, once it is painted): in about every other scene, three small things in one painting, each with a line worth the tap. `wg discover`
+- **Things to discover** (once it is painted): in about every other scene, three small things in one painting, each with a line worth the tap. `wg discover`
 - What a picture shows comes from your scene, and only from there. Say what is there; the look comes by itself. The hero is never in it: every player has their own.
 
 ## Heard
 - **Sounds** (5): real ones, one at a time, with quiet around them. *A pot falls, far above.* In a cave or at night: far away, with an echo.
-- **Music** (40, or free with one you have): one track for the scene. Mystery likes one lonely instrument, a long echo and silence between the notes; a feast does not. `wg explain music`
+- **Music** (3, or free with one you have): one track for the scene. Mystery likes one lonely instrument, a long echo and silence between the notes; a feast does not. `wg explain music`
 - **Silence** is a tool too. Before the big moment, nothing plays and nobody jokes.
 
 ## Decided
